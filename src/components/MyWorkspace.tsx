@@ -28,9 +28,10 @@ import {
 } from "lucide-react";
 import { useCustomProjects, CustomProject } from "@/hooks/useCustomProjects";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 import SafetyNotice from "@/components/SafetyNotice";
 
 interface MyWorkspaceProps {
@@ -41,6 +42,7 @@ interface MyWorkspaceProps {
 const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProps) => {
   const { projects, addProject, updateProject, removeProject } = useCustomProjects();
   const online = useOnlineStatus();
+  const { level: skillLevel } = useSkillLevel();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -68,7 +70,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
   const generatePlan = async (project: CustomProject, ideaText: string, ideaImage?: string | null) => {
     setBusyId(project.id);
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: {
           action: "custom_project",
           idea: ideaText,
@@ -76,6 +78,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
           ownComponents: project.components,
           language,
           englishLevel,
+          skillLevel: skillLevel ?? undefined,
           imageBase64: ideaImage ?? project.image ?? undefined,
         },
       });

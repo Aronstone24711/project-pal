@@ -4,10 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Clock, Loader2, Sparkles, ChevronRight, Play } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 import { Component, Project } from "@/types/arduino";
 import { EnglishLevel } from "./EnglishLevelSelector";
 import { illustrationFor } from "@/data/starterProjects";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
+import { orderByDifficulty } from "@/data/skillLevels";
 
 interface ProjectSuggestionsProps {
   components: Component[];
@@ -38,6 +40,7 @@ const ProjectSuggestions = ({
 }: ProjectSuggestionsProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { level } = useSkillLevel();
 
   useEffect(() => {
     if (projects.length === 0) {
@@ -48,19 +51,21 @@ const ProjectSuggestions = ({
   const fetchProjects = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: { 
           action: "suggest_projects",
           components: components.map(c => ({ name: c.name, type: c.type, quantity: c.quantity })),
           language,
-          englishLevel
+          englishLevel,
+          skillLevel: level ?? undefined,
         }
       });
 
       if (error) throw error;
 
       if (data.projects && data.projects.length > 0) {
-        setProjects(data.projects);
+        // Show the projects that suit this builder's level first
+        setProjects(orderByDifficulty<Project>(data.projects, level));
         toast({
           title: "Projects Found!",
           description: `${data.projects.length} projects you can build.`

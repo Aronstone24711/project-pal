@@ -36,6 +36,13 @@ serve(async (req) => {
 
     const language = safeLanguage(body.language);
     const englishLevel = ['easy', 'medium', 'hard'].includes(body.englishLevel) ? body.englishLevel : 'medium';
+    // How experienced the builder says they are. Optional, so older app versions keep working.
+    const skillHints: Record<string, string> = {
+      beginner: 'The builder is a beginner. Prefer simple projects with few parts. Explain every step, name each pin, and warn about common mistakes such as LED direction, resistor values and 3.3V versus 5V.',
+      intermediate: 'The builder has built a few circuits. Do not explain what a resistor or breadboard is. Give clear steps with pin numbers and short tips.',
+      expert: 'The builder is experienced. Be concise and skip beginner explanations. Prefer non-trivial projects such as several peripherals, interrupts, state machines or low-power design. Give pin numbers, part numbers, electrical limits, and code that only comments what is not obvious.',
+    };
+    const skillInstruction = typeof body.skillLevel === 'string' && skillHints[body.skillLevel] ? `EXPERIENCE LEVEL: ${skillHints[body.skillLevel]}` : '';
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -135,6 +142,7 @@ Projects can include:
 
 ${languageInstruction}
 ${complexityInstruction}
+${skillInstruction}
 
 CRITICAL RULES FOR DIFFICULTY LEVELS:
 - "beginner": Simple projects anyone can do in under 30 minutes with basic skills.
@@ -208,6 +216,7 @@ Suggest 5-8 diverse projects ranging from simple to complex. Be creative! For ad
 
 ${languageInstruction}
 ${complexityInstruction}
+${skillInstruction}
 
 CRITICAL ACCURACY RULES:
 1. **Pin numbers must be REAL**: Use actual, correct GPIO/analog/digital pin numbers for the specific microcontroller (Arduino Uno, ESP32, etc.). For Arduino Uno: Digital pins 0-13, Analog A0-A5. For ESP32: GPIO 0-39. NEVER invent pin numbers.
@@ -422,6 +431,7 @@ Turn my idea into a complete, correct build plan I can actually finish.`
 
 ${languageInstruction}
 ${complexityInstruction}
+${skillInstruction}
 
 RULES:
 - Real pins only (Arduino Uno: D0-D13, A0-A5, A4=SDA, A5=SCL; ESP32: GPIO0-39, GPIO21=SDA, GPIO22=SCL). Never invent pins.

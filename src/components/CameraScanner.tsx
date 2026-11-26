@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Camera, Upload, Loader2, ScanLine, ImageIcon, Keyboard, Plus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 import { Component } from "@/types/arduino";
 
 interface CameraScannerProps {
@@ -98,7 +98,7 @@ const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps)
 
     setIsAnalyzing(true);
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: { imageBase64: capturedImage, action: "identify" }
       });
 

@@ -46,7 +46,16 @@ const AgeSelector = ({ onAgeSelect }: AgeSelectorProps) => {
                 ? "ring-2 ring-primary bg-primary/5"
                 : "hover:bg-muted/50"
             }`}
+            role="button"
+            tabIndex={0}
+            aria-pressed={selectedGroup?.label === group.label}
             onClick={() => handleSelect(group)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleSelect(group);
+              }
+            }}
           >
             <CardContent className="flex items-center gap-4 p-4">
               <span className="text-4xl">{group.icon}</span>

@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Eye, EyeOff, ArrowLeft, Mail, Lock, User } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Mail, Lock, User, Phone } from "lucide-react";
+import PhoneAuthForm from "@/components/PhoneAuthForm";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [phoneMode, setPhoneMode] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const navigate = useNavigate();
 
@@ -139,6 +141,19 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
     `${mode === "login" ? "Login" : "Sign Up"} | Search All`,
     mode === "login" ? "Login to your Search All account" : "Create a new Search All account"
   );
+
+  // Phone sign-in: a code is texted to the number. It replaces the email form until the person goes back.
+  if (phoneMode) {
+    return (
+      <div className="min-h-screen bg-background starry-bg flex items-center justify-center px-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-6">
+            <PhoneAuthForm onSuccess={() => navigate("/")} onBack={() => setPhoneMode(false)} />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -273,6 +288,17 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
                 />
               </svg>
               Continue with Google
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3 w-full flex items-center justify-center gap-2"
+              onClick={() => setPhoneMode(true)}
+              disabled={loading}
+            >
+              <Phone className="w-5 h-5" aria-hidden="true" />
+              Use my phone number instead
             </Button>
             
             <div className="mt-6 text-center text-sm">

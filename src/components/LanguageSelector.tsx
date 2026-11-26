@@ -186,6 +186,8 @@ const LanguageSelector = ({ onLanguageSelect }: LanguageSelectorProps) => {
           {filteredLanguages.map((language) => (
             <button
               key={language.code}
+              type="button"
+              aria-pressed={selectedLanguage?.code === language.code}
               onClick={() => handleSelect(language)}
               className={`w-full flex items-center gap-4 px-4 py-3 text-left transition-colors border-b border-border/50 last:border-b-0 ${
                 selectedLanguage?.code === language.code

@@ -30,7 +30,7 @@ import {
   Cpu
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 
 interface CodeFixDialogProps {
   currentCode: string;
@@ -93,7 +93,7 @@ const CodeFixDialog = ({ currentCode, language, onCodeFixed }: CodeFixDialogProp
     setFixResult(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: {
           action: "fix_code",
           currentCode,

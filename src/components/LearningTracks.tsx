@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { allLessons, tracks, type Lesson, type Level } from "@/data/lessons";
 import type { StarterProject } from "@/data/starterProjects";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 
 const LessonDialog = lazy(() => import("@/components/lessons/LessonDialog"));
 
@@ -16,12 +17,16 @@ interface Props {
 
 const LearningTracks = ({ englishLevel = "easy", onStartProject, onAskPal }: Props) => {
   const progress = useLessonProgress();
+  const { profile } = useSkillLevel();
   const [openId, setOpenId] = useState<string | null>(null);
   const level = (["easy", "medium", "hard"].includes(englishLevel) ? englishLevel : "easy") as Level;
 
   const isDone = (id: string) => progress.completed.includes(id);
   const doneCount = allLessons.filter((l) => isDone(l.id)).length;
-  const upNext: Lesson = allLessons.find((l) => !isDone(l.id)) ?? allLessons[0];
+  const expertFirst = profile?.openTrack === "expert";
+  const trackFirst = tracks.find((t) => t.id === (expertFirst ? "expert" : "beginner"));
+  const upNext: Lesson =
+    trackFirst?.lessons.find((l) => !isDone(l.id)) ?? allLessons.find((l) => !isDone(l.id)) ?? allLessons[0];
   const started = doneCount > 0 || progress.lastLesson !== null;
 
   const basics = tracks.find((t) => t.id === "beginner");

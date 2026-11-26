@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 
 const KEY = "searchall.breadboardView";
 
-/** Opt-in preference for the optional breadboard visual. Off by default. */
+/** Preference for the optional breadboard visual. On by default for beginners, off otherwise. */
 export const useBreadboardPreference = () => {
-  const [enabled, setEnabled] = useState(false);
+  const { profile } = useSkillLevel();
+  const defaultOn = profile?.breadboardByDefault ?? false;
+  const [enabled, setEnabled] = useState(defaultOn);
 
   useEffect(() => {
     try {
-      setEnabled(localStorage.getItem(KEY) === "1");
+      const stored = localStorage.getItem(KEY);
+      setEnabled(stored === null ? defaultOn : stored === "1");
     } catch {
-      /* storage blocked */
+      setEnabled(defaultOn);
     }
-  }, []);
+  }, [defaultOn]);
 
   const setPreference = useCallback((next: boolean) => {
     setEnabled(next);

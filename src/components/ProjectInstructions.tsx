@@ -8,6 +8,7 @@ import type { Component, Project } from "@/types/arduino";
 import type { EnglishLevel } from "./EnglishLevelSelector";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useProjectInstructions } from "@/hooks/useProjectInstructions";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 import StepProgress from "./instructions/StepProgress";
 import StepNavigator from "./instructions/StepNavigator";
 import StepCard from "./instructions/StepCard";
@@ -25,6 +26,7 @@ interface ProjectInstructionsProps {
 
 const ProjectInstructions = ({ project, components, onBack, language, englishLevel }: ProjectInstructionsProps) => {
   const online = useOnlineStatus();
+  const { profile } = useSkillLevel();
   const { instructions, code, isLoading, fromCache, errorMessage, reload, applyFixedCode } = useProjectInstructions({
     project,
     components,
@@ -100,7 +102,7 @@ const ProjectInstructions = ({ project, components, onBack, language, englishLev
         <p className="text-muted-foreground">{proj.overview}</p>
       </div>
 
-      <Tabs defaultValue="build" className="space-y-4">
+      <Tabs defaultValue={profile?.startTab ?? "build"} className="space-y-4">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="build" className="gap-2"><Wrench className="w-4 h-4" />Build</TabsTrigger>
           <TabsTrigger value="code" className="gap-2"><Code className="w-4 h-4" />Code</TabsTrigger>

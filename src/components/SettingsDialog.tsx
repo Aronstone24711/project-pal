@@ -12,6 +12,7 @@ import { UserPlus, RotateCcw, FolderOpen, Trash2, ChevronRight, Languages } from
 import { supabase } from "@/integrations/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
+import SkillLevelPicker from "@/components/SkillLevelPicker";
 
 interface SettingsDialogProps {
   open: boolean;
@@ -191,6 +192,10 @@ const SettingsDialog = ({ open, onOpenChange, onReset, onChangeLanguage }: Setti
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
             </button>
+
+            <Separator />
+
+            <SkillLevelPicker heading="Your experience level" stacked className="p-4" />
 
             <Separator />
 

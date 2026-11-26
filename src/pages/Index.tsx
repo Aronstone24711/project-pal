@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import WelcomePage from "@/components/WelcomePage";
@@ -11,6 +11,7 @@ import SettingsDialog from "@/components/SettingsDialog";
 import WeatherBackdrop from "@/components/WeatherBackdrop";
 import AssistantChat from "@/components/AssistantChat";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 import searchAllLogo from "@/assets/searchall-logo.png";
 import { Component, Project } from "@/types/arduino";
 import { toProjectFlow, type StarterProject } from "@/data/starterProjects";
@@ -37,6 +38,19 @@ interface Language {
   flag: string;
 }
 
+// Screen readers need one main heading per page. The welcome page has its own visible one.
+const screenTitles: Record<string, string> = {
+  location: "Set your location",
+  language: "Choose your language",
+  age: "Choose your age group",
+  englishLevel: "Choose your wording level",
+  scan: "Scan your parts",
+  components: "Your parts",
+  projects: "Project ideas",
+  instructions: "Project instructions",
+  debug: "Fix my project",
+};
+
 type AppState = "welcome" | "location" | "language" | "age" | "englishLevel" | "scan" | "components" | "projects" | "instructions" | "debug";
 
 const Index = () => {
@@ -52,6 +66,12 @@ const Index = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [startedFromStarter, setStartedFromStarter] = useState(false);
   const { weatherData } = useTheme();
+  const { profile } = useSkillLevel();
+  // Wording follows the chosen level, also when a project is started straight from a lesson.
+  // Children always keep the easiest wording.
+  useEffect(() => {
+    if (profile && !isChild) setEnglishLevel(profile.wording);
+  }, [profile, isChild]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [assistantLaunchRequest, setAssistantLaunchRequest] = useState<{ id: number; prompt: string; context: string } | null>(null);
 
@@ -60,8 +80,11 @@ const Index = () => {
     "Scan any items - electronics, paper, household objects - and get AI-powered project suggestions with step-by-step visual instructions."
   );
 
+  // Experts skip the location and language questions; intermediate builders skip only location.
   const handleWelcomeContinue = () => {
-    setState("location");
+    if (profile?.skipLocation && profile.skipLanguage) setState("age");
+    else if (profile?.skipLocation) setState("language");
+    else setState("location");
   };
 
   const handleDebugClick = () => {
@@ -96,6 +119,10 @@ const Index = () => {
     if (childStatus) {
       // Children get easy English automatically
       setEnglishLevel("easy");
+      setState("scan");
+    } else if (profile) {
+      // Adults who picked an experience level get matching wording without another question
+      setEnglishLevel(profile.wording);
       setState("scan");
     } else {
       // Adults choose their English level
@@ -157,7 +184,7 @@ const Index = () => {
     } else if (state === "components") {
       setState("scan");
     } else if (state === "scan") {
-      if (isChild) {
+      if (isChild || profile) {
         setState("age");
       } else {
         setState("englishLevel");
@@ -165,9 +192,9 @@ const Index = () => {
     } else if (state === "englishLevel") {
       setState("age");
     } else if (state === "age") {
-      setState("language");
+      setState(profile?.skipLanguage ? "welcome" : "language");
     } else if (state === "language") {
-      setState("location");
+      setState(profile?.skipLocation ? "welcome" : "location");
     } else if (state === "location") {
       setState("welcome");
     }
@@ -253,6 +280,7 @@ const Index = () => {
         </header>
 
         <main id="main-content" tabIndex={-1} className="container mx-auto px-4 py-6 flex-1 outline-none">
+          {state !== "welcome" && <h1 className="sr-only">{screenTitles[state]}</h1>}
           <Suspense fallback={<ScreenFallback />}>
           {state === "welcome" && (
             <WelcomePage

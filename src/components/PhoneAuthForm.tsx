@@ -69,9 +69,14 @@ const PhoneAuthForm = ({ onSuccess, onBack }: PhoneAuthFormProps) => {
       });
     } catch (error) {
       console.error('OTP send error:', error);
+      const message = error instanceof Error ? error.message : "";
+      // Texting codes needs an SMS service switched on in the backend. Say so plainly if it is not.
+      const notSetUp = /provider|not enabled|unsupported|disabled/i.test(message);
       toast({
-        title: "Failed to send OTP",
-        description: error instanceof Error ? error.message : "Please try again",
+        title: "Could not send the code",
+        description: notSetUp
+          ? "Phone sign-in is not switched on for this app yet. Please use email or Google instead."
+          : message || "Please try again",
         variant: "destructive",
       });
     } finally {

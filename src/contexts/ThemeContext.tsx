@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { invokeFunction } from '@/lib/invokeFunction';
 
 export type WeatherTheme = 'sunny' | 'cloudy' | 'rainy' | 'cold' | 'morning' | 'evening' | 'night';
 
@@ -64,8 +64,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         body.city = params.city;
       }
 
-      const { data, error: fnError } = await supabase.functions.invoke('get-weather', {
+      const { data, error: fnError } = await invokeFunction('get-weather', {
         body,
+        timeoutMs: 12_000,
       });
 
       if (fnError) throw fnError;

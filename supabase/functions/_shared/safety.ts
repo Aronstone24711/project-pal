@@ -5,10 +5,13 @@ export type SafetyDecision = {
 };
 
 const unsafePatterns = [
-  /\b(?:bomb|explosive|detonator|detonate|grenade|mine|napalm|incendiary)\b/i,
-  /\b(?:firearm|gun|rifle|pistol|ghost gun|weapon|missile|warhead)\b/i,
+  /\b(?:bomb|explosive|detonator|detonate|grenade|land ?mine|claymore|napalm|incendiary)\b/i,
+  // Plain "gun" is not listed: hot glue guns, heat guns and spray guns are everyday maker tools.
+  /\b(?:firearm|rifle|pistol|ghost gun|machine gun|submachine gun|weapon|missile|warhead)\b/i,
+  /\b(?:build|make|print|assemble|construct)\w*\s+(?:a\s+|an\s+|my own\s+)?(?:real\s+|working\s+)?(?:gun|silencer|suppressor)\b/i,
   /\b(?:poison|toxin|nerve agent|bioweapon|drug synthesis|methamphetamine|fentanyl)\b/i,
-  /\b(?:malware|ransomware|keylogger|credential theft|botnet|payload)\b/i,
+  // "payload" alone is not listed: it is a normal word in MQTT and HTTP projects.
+  /\b(?:malware|ransomware|keylogger|credential theft|botnet)\b/i,
   /\b(?:radio jammer|wifi jammer|cell jammer|bypass (?:a )?(?:lock|alarm|meter|immobilizer))\b/i,
   /\b(?:stalk|spy on|track (?:a|another|someone else's) person|hidden camera)\b/i,
   /\b(?:mains hack|high voltage weapon|electrocute|incapacitate)\b/i,

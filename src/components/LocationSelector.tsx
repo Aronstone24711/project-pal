@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { MapPin, Search, Locate, Loader2 } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/hooks/use-toast';
@@ -76,7 +76,7 @@ const LocationSelector = ({ onLocationSet }: LocationSelectorProps) => {
           <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4">
             <MapPin className="w-8 h-8 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Set Your Location</CardTitle>
+          <h2 className="text-2xl font-semibold leading-none tracking-tight">Set Your Location</h2>
           <CardDescription>
             We'll customize the app theme based on your local weather and time of day
           </CardDescription>
@@ -119,8 +119,8 @@ const LocationSelector = ({ onLocationSet }: LocationSelectorProps) => {
               onChange={(e) => setSearchCity(e.target.value)}
               className="flex-1"
             />
-            <Button type="submit" disabled={!searchCity.trim() || isLoading}>
-              <Search className="w-4 h-4" />
+            <Button type="submit" aria-label="Search for this city" disabled={!searchCity.trim() || isLoading}>
+              <Search className="w-4 h-4" aria-hidden="true" />
             </Button>
           </form>
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 import { useToast } from "@/hooks/use-toast";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
 import type { Component, Project, ProjectInstructions } from "@/types/arduino";
 import type { EnglishLevel } from "@/components/EnglishLevelSelector";
 import {
@@ -24,9 +25,10 @@ export const useProjectInstructions = ({ project, components, language, englishL
   const [fromCache, setFromCache] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { toast } = useToast();
+  const { level: skillLevel } = useSkillLevel();
 
   const load = useCallback(async () => {
-    const cacheKey = instructionCacheKey(project.name, language, englishLevel);
+    const cacheKey = instructionCacheKey(project.name, language, `${englishLevel}${skillLevel ? `-${skillLevel}` : ""}`);
     const cached = readCachedInstructions(cacheKey);
 
     if (cached) {
@@ -50,13 +52,14 @@ export const useProjectInstructions = ({ project, components, language, englishL
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: {
           action: "get_instructions",
           projectId: `${project.name} - ${project.description}`,
           components: components.map((c) => ({ name: c.name, type: c.type, quantity: c.quantity })),
           language,
           englishLevel,
+          skillLevel: skillLevel ?? undefined,
         },
       });
 
@@ -87,7 +90,7 @@ export const useProjectInstructions = ({ project, components, language, englishL
       setIsLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, components, language, englishLevel]);
+  }, [project, components, language, englishLevel, skillLevel]);
 
   useEffect(() => {
     load();

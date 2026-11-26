@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Loader2, Wifi, WifiOff } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 import { useCustomBoards, BoardDetails } from "@/hooks/useCustomBoards";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { toast } from "sonner";
@@ -43,7 +43,7 @@ const AddBoardDialog = ({ open, onOpenChange, language = "en" }: AddBoardDialogP
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: { action: "board_info", boardName, language },
       });
       if (error) throw error;

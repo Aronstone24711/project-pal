@@ -23,7 +23,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { invokeFunction } from "@/lib/invokeFunction";
 import SafetyNotice from "@/components/SafetyNotice";
 
 interface DebugProjectProps {
@@ -84,7 +84,7 @@ const DebugProject = ({ language, onBack }: DebugProjectProps) => {
     setResult(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke("analyze-components", {
+      const { data, error } = await invokeFunction("analyze-components", {
         body: { action: "fix_code", currentCode, problemDescription, deviceType, language },
       });
       if (error) throw error;

@@ -63,7 +63,16 @@ const EnglishLevelSelector = ({ onLevelSelect }: EnglishLevelSelectorProps) => {
                 ? "ring-2 ring-primary bg-primary/5"
                 : "hover:bg-muted/50"
             }`}
+            role="button"
+            tabIndex={0}
+            aria-pressed={selectedLevel === level.id}
             onClick={() => handleSelect(level.id)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleSelect(level.id);
+              }
+            }}
           >
             <CardContent className={`flex items-center gap-4 p-6 bg-gradient-to-r ${level.color} rounded-lg`}>
               <span className="text-5xl">{level.icon}</span>

@@ -13,6 +13,9 @@ import BoardKnowledge from "@/components/BoardKnowledge";
 import { useCustomBoards } from "@/hooks/useCustomBoards";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { StarterProject } from "@/data/starterProjects";
+import SkillLevelPicker from "@/components/SkillLevelPicker";
+import { useSkillLevel } from "@/hooks/useSkillLevel";
+import type { HomeAction } from "@/data/skillLevels";
 
 interface WelcomePageProps {
   onContinue: () => void;
@@ -30,6 +33,31 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
   const online = useOnlineStatus();
   const [addBoardOpen, setAddBoardOpen] = useState(false);
   const goToLearn = () => document.getElementById("learn")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const { level, profile } = useSkillLevel();
+  const actions: Record<HomeAction, { icon: typeof Wrench; title: string; text: string; cta: string; onClick: () => void }> = {
+    learn: {
+      icon: GraduationCap,
+      title: level === "expert" ? "Advanced lessons" : "Learn the basics",
+      text: level === "expert" ? "Power budgets, buses, interrupts and state machines." : "Short lessons with a quick quiz. No parts needed.",
+      cta: "Start learning",
+      onClick: goToLearn,
+    },
+    build: {
+      icon: ScanLine,
+      title: "Build from my parts",
+      text: "Take a photo of what you have and get project ideas.",
+      cta: "Scan my parts",
+      onClick: onContinue,
+    },
+    debug: {
+      icon: Wrench,
+      title: "Fix my project",
+      text: "Find out what is wrong with a project or its code.",
+      cta: "Get help",
+      onClick: onDebug,
+    },
+  };
+  const actionOrder: HomeAction[] = profile?.homeOrder ?? ["learn", "build", "debug"];
 
   return (
     <div className="relative">
@@ -55,50 +83,30 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           and we will suggest what to build, show you how to wire it, and give you the code.
         </p>
 
+        <SkillLevelPicker className="mt-12" />
+
         <h2 className="mt-12 text-xl font-semibold">What would you like to do?</h2>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
-          <li>
-            <button
-              type="button"
-              onClick={goToLearn}
-              className="flex h-full w-full flex-col items-start rounded-xl glass-strong p-5 text-left transition-colors hover:border-primary"
-            >
-              <GraduationCap className="h-7 w-7 text-primary" aria-hidden="true" />
-              <span className="mt-3 text-xl font-semibold">Learn the basics</span>
-              <span className="mt-1 text-base text-muted-foreground">Short lessons with a quick quiz. No parts needed.</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
-                Start learning <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={onContinue}
-              className="flex h-full w-full flex-col items-start rounded-xl glass p-5 text-left transition-colors hover:border-primary"
-            >
-              <ScanLine className="h-7 w-7 text-primary" aria-hidden="true" />
-              <span className="mt-3 text-xl font-semibold">Build from my parts</span>
-              <span className="mt-1 text-base text-muted-foreground">Take a photo of what you have and get project ideas.</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
-                Scan my parts <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </button>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={onDebug}
-              className="flex h-full w-full flex-col items-start rounded-xl glass p-5 text-left transition-colors hover:border-primary"
-            >
-              <Wrench className="h-7 w-7 text-primary" aria-hidden="true" />
-              <span className="mt-3 text-xl font-semibold">Fix my project</span>
-              <span className="mt-1 text-base text-muted-foreground">Find out what is wrong with a project or its code.</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
-                Get help <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </button>
-          </li>
+          {actionOrder.map((id, index) => {
+            const action = actions[id];
+            const Icon = action.icon;
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={action.onClick}
+                  className={`flex h-full w-full flex-col items-start rounded-xl p-5 text-left transition-colors hover:border-primary ${index === 0 ? "glass-strong" : "glass"}`}
+                >
+                  <Icon className="h-7 w-7 text-primary" aria-hidden="true" />
+                  <span className="mt-3 text-xl font-semibold">{action.title}</span>
+                  <span className="mt-1 text-base text-muted-foreground">{action.text}</span>
+                  <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
+                    {action.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
 
         <h2 className="mt-14 text-xl font-semibold">Pick your board</h2>
