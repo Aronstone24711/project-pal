@@ -3,7 +3,7 @@ import { Component } from "@/types/arduino";
 
 export const MAX_PHOTOS = 10;
 const MAX_EDGE = 1280;
-const CONCURRENCY = 3;
+const CONCURRENCY = 4;
 
 /** Shrinks a picture so each one stays far below the server's size limit. */
 export const compressImage = (file: File): Promise<string> =>

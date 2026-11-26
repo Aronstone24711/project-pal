@@ -12,7 +12,7 @@ import WeatherBackdrop from "@/components/WeatherBackdrop";
 import AssistantChat from "@/components/AssistantChat";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
-import searchAllLogo from "@/assets/searchall-logo.png";
+import searchAllLogo from "@/assets/searchall-logo.webp";
 import { Component, Project } from "@/types/arduino";
 import { toProjectFlow, type StarterProject } from "@/data/starterProjects";
 import { Loader2 } from "lucide-react";
