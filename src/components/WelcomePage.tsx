@@ -4,6 +4,7 @@ import { Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, Graduat
 import MyWorkspace from "@/components/MyWorkspace";
 import AddBoardDialog from "@/components/AddBoardDialog";
 import HowItWorks from "@/components/home/HowItWorks";
+import SectionNav from "@/components/home/SectionNav";
 import FeatureGrid from "@/components/home/FeatureGrid";
 import HomeFaq from "@/components/home/HomeFaq";
 import FeaturedProjects from "@/components/FeaturedProjects";
@@ -165,19 +166,25 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         </ul>
       </section>
 
-      <HowItWorks />
+      <SectionNav />
 
+      {/* Learn */}
       <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
 
+      {/* Build */}
       <FeaturedProjects onStartProject={onStartProject} />
 
       <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
 
-      <FeatureGrid />
-
+      {/* Make your own */}
       <MyWorkspace language={language} englishLevel={englishLevel} />
 
       <BuildJournal />
+
+      {/* About */}
+      <HowItWorks />
+
+      <FeatureGrid />
 
       <HomeFaq />
 

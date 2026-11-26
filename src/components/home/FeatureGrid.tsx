@@ -34,7 +34,7 @@ const features = [
 ];
 
 const FeatureGrid = () => (
-  <section className="max-w-5xl mx-auto pt-20" aria-labelledby="features">
+  <section id="features-overview" className="max-w-5xl mx-auto pt-20 scroll-mt-24" aria-labelledby="features">
     <div className="border-b border-border/60 pb-4">
       <p className="terminal-label">What you get</p>
       <h2 id="features" className="mt-2 text-2xl md:text-3xl font-bold">

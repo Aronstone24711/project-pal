@@ -40,7 +40,7 @@ const BuildJournal = () => {
   };
 
   return (
-    <section className="max-w-5xl mx-auto pt-20" aria-labelledby="build-journal">
+    <section id="journal" className="max-w-5xl mx-auto pt-20 scroll-mt-24" aria-labelledby="build-journal">
       <div className="border-b border-border/60 pb-4">
         <p className="terminal-label">Maker journal</p>
         <h2 id="build-journal" className="mt-2 text-2xl md:text-3xl font-bold">Show what you made</h2>

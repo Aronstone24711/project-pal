@@ -186,7 +186,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
   };
 
   return (
-    <section className="w-full max-w-5xl mx-auto pt-16" aria-labelledby="your-projects">
+    <section id="ideas" className="w-full max-w-5xl mx-auto pt-20 scroll-mt-24" aria-labelledby="your-projects">
       <div className="border-b border-border/60 pb-4">
         <p className="terminal-label">Your workspace</p>
         <h2 id="your-projects" className="text-2xl md:text-3xl font-bold mt-2">

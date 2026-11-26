@@ -25,7 +25,7 @@ const faqs = [
 ];
 
 const HomeFaq = () => (
-  <section className="max-w-3xl mx-auto pt-20" aria-labelledby="faq">
+  <section id="faq" className="max-w-3xl mx-auto pt-20 scroll-mt-24" aria-labelledby="faq">
     <div className="border-b border-border/60 pb-4">
       <p className="terminal-label">Questions</p>
       <h2 id="faq" className="mt-2 text-2xl md:text-3xl font-bold">

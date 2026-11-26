@@ -60,7 +60,7 @@ const BoardKnowledge = ({ englishLevel, customBoards = [], onAskPal }: BoardKnow
   const context = `${board.label} reference: ${board.overview}\nPin notes: ${board.pins.map((pin) => `${pin.group} (${pin.pins}): ${pin.purpose} ${pin.caution || ""}`).join("; ")}\nSafety: confirm the board pinout and voltage before wiring.`;
 
   return (
-    <section className="mx-auto max-w-5xl pt-20" aria-labelledby="board-knowledge-title">
+    <section id="boards" className="mx-auto max-w-5xl pt-20 scroll-mt-24" aria-labelledby="board-knowledge-title">
       <div className="border-b border-border/60 pb-4">
         <p className="terminal-label">Board field guide</p>
         <h2 id="board-knowledge-title" className="mt-2 text-2xl font-bold md:text-3xl">Know your board</h2>

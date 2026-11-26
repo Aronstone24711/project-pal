@@ -22,7 +22,7 @@ const FeaturedProjects = ({ onStartProject }: FeaturedProjectsProps) => {
   );
 
   return (
-    <section className="max-w-5xl mx-auto pt-20" aria-labelledby="featured-projects">
+    <section id="starters" className="max-w-5xl mx-auto pt-20 scroll-mt-24" aria-labelledby="featured-projects">
       <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
         <div>
           <p className="terminal-label">Project library</p>

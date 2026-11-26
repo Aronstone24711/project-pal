@@ -24,7 +24,7 @@ const steps = [
 ];
 
 const HowItWorks = () => (
-  <section className="max-w-5xl mx-auto pt-20" aria-labelledby="how-it-works">
+  <section id="how" className="max-w-5xl mx-auto pt-20 scroll-mt-24" aria-labelledby="how-it-works">
     <div className="border-b border-border/60 pb-4">
       <p className="terminal-label">How it works</p>
       <h2 id="how-it-works" className="mt-2 text-2xl md:text-3xl font-bold">
