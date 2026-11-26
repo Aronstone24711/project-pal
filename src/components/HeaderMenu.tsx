@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { User, Settings, LogIn, LogOut, UserPlus, ChevronDown, GraduationCap } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { User, Settings, LogIn, LogOut, UserPlus, ChevronDown, GraduationCap, Users, PenLine, Lock } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +20,7 @@ interface HeaderMenuProps {
 
 const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick, onLearnClick }: HeaderMenuProps) => {
   const [user, setUser] = useState<SupabaseUser | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -58,6 +60,11 @@ const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick, onLearnClick
             <DropdownMenuSeparator />
           </>
         )}
+        <DropdownMenuItem onClick={() => navigate("/community")} className="cursor-pointer">
+          <Users className="w-4 h-4 mr-2" />
+          Community blog
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {user ? (
           <>
             <div className="px-3 py-2">
@@ -67,6 +74,14 @@ const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick, onLearnClick
               <p className="text-xs text-muted-foreground">Logged in</p>
             </div>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => navigate("/me")} className="cursor-pointer">
+              <Lock className="w-4 h-4 mr-2" />
+              My profile
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate("/write")} className="cursor-pointer">
+              <PenLine className="w-4 h-4 mr-2" />
+              Write a post
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={onSettingsClick} className="cursor-pointer">
               <User className="w-4 h-4 mr-2" />
               View Account

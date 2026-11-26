@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { z } from "zod";
+
+/** Where to go after signing in. Only paths inside this app are allowed. */
+const safeNext = (value: string | null): string => (value && /^\/(?![/\\])/.test(value) ? value : "/");
 
 const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
@@ -30,24 +33,26 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
   const [phoneMode, setPhoneMode] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (session?.user) {
-          navigate("/");
+          navigate(next);
         }
       }
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
-        navigate("/");
+        navigate(next);
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, next]);
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -87,7 +92,7 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
       }
     } else {
       toast.success("Logged in successfully!");
-      navigate("/");
+      navigate(next);
     }
   };
 
@@ -118,7 +123,7 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
       }
     } else {
       toast.success("Account created successfully! You can now login.");
-      navigate("/");
+      navigate(next);
     }
   };
 
@@ -148,7 +153,7 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
       <div className="min-h-screen bg-background starry-bg flex items-center justify-center px-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
-            <PhoneAuthForm onSuccess={() => navigate("/")} onBack={() => setPhoneMode(false)} />
+            <PhoneAuthForm onSuccess={() => navigate(next)} onBack={() => setPhoneMode(false)} />
           </CardContent>
         </Card>
       </div>

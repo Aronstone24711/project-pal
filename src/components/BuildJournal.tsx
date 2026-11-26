@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Camera, Clock3, ImagePlus, PenLine, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Camera, Clock3, ImagePlus, PenLine, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,6 +45,7 @@ const BuildJournal = () => {
         <p className="terminal-label">Maker journal</p>
         <h2 id="build-journal" className="mt-2 text-2xl md:text-3xl font-bold">Show what you made</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Post a photo and a short story. Your build notes stay available on this device.</p>
+        <p className="mt-3"><Button asChild variant="outline" size="sm" className="gap-2"><Link to="/community"><Users className="h-4 w-4" aria-hidden="true" />Read and share ideas in the community blog</Link></Button></p>
       </div>
 
       <form onSubmit={publishPost} className="mt-6 rounded-lg glass p-5">
