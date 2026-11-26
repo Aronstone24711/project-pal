@@ -71,12 +71,12 @@ export const useProjectInstructions = ({ project, components, language, englishL
       setCode(data.project.code?.code || "");
       setFromCache(false);
       writeCachedInstructions(cacheKey, data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (cached) {
         setErrorMessage(null);
         return;
       }
-      const message = error?.message || "Please try again.";
+      const message = (error instanceof Error ? error.message : "") || "Please try again.";
       setErrorMessage(message);
       toast({
         title: "Failed to Load Instructions",

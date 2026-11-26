@@ -79,10 +79,10 @@ const ProjectSuggestions = ({
           variant: "destructive"
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Failed to Get Suggestions",
-        description: error.message || "Please try again.",
+        description: (error instanceof Error ? error.message : '') || "Please try again.",
         variant: "destructive"
       });
     } finally {

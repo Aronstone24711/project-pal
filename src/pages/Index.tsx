@@ -13,6 +13,7 @@ import AssistantChat from "@/components/AssistantChat";
 import { useTheme } from "@/contexts/ThemeContext";
 import searchAllLogo from "@/assets/searchall-logo.png";
 import { Component, Project } from "@/types/arduino";
+import { toProjectFlow, type StarterProject } from "@/data/starterProjects";
 import { Loader2 } from "lucide-react";
 
 // Heavy, step-specific screens load only when the user reaches them.
@@ -49,6 +50,7 @@ const Index = () => {
   const [components, setComponents] = useState<Component[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [startedFromStarter, setStartedFromStarter] = useState(false);
   const { weatherData } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [assistantLaunchRequest, setAssistantLaunchRequest] = useState<{ id: number; prompt: string; context: string } | null>(null);
@@ -116,12 +118,39 @@ const Index = () => {
   };
 
   const handleProjectSelect = (project: Project) => {
+    setStartedFromStarter(false);
     setSelectedProject(project);
     setState("instructions");
   };
 
+  // Start a ready-made project (from a lesson or the project library) on a chosen board,
+  // skipping the scan and suggestion steps.
+  const handleStartProject = (starter: StarterProject, board: string) => {
+    const flow = toProjectFlow(starter, board);
+    setComponents(flow.components);
+    setSelectedProject(flow.project);
+    setStartedFromStarter(true);
+    setState("instructions");
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleLearnClick = () => {
+    const scroll = () => document.getElementById("learn")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (state === "welcome") {
+      scroll();
+    } else {
+      setState("welcome");
+      setTimeout(scroll, 150);
+    }
+  };
+
   const handleBack = () => {
-    if (state === "instructions") {
+    if (state === "instructions" && startedFromStarter) {
+      setStartedFromStarter(false);
+      setSelectedProject(null);
+      setComponents([]);
+      setState("welcome");
+    } else if (state === "instructions") {
       setState("projects");
     } else if (state === "projects") {
       setState("components");
@@ -148,6 +177,7 @@ const Index = () => {
     setComponents([]);
     setProjects([]);
     setSelectedProject(null);
+    setStartedFromStarter(false);
     setIsGuest(false);
     setAge(null);
     setIsChild(false);
@@ -210,6 +240,7 @@ const Index = () => {
                 onLoginClick={handleLoginClick}
                 onSignupClick={handleSignupClick}
                 onSettingsClick={handleSettingsClick}
+                onLearnClick={handleLearnClick}
               />
             </div>
           </div>
@@ -224,6 +255,7 @@ const Index = () => {
               language={language?.code || "en"}
               englishLevel={englishLevel}
               onAskPal={handleAskPal}
+              onStartProject={handleStartProject}
             />
           )}
 

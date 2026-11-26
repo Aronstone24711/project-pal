@@ -117,10 +117,10 @@ const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps)
           variant: "destructive"
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Analysis Failed",
-        description: error.message || "Please try again.",
+        description: (error instanceof Error ? error.message : '') || "Please try again.",
         variant: "destructive"
       });
     } finally {

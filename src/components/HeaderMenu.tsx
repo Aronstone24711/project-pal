@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { User, Settings, LogIn, LogOut, UserPlus, ChevronDown } from "lucide-react";
+import { User, Settings, LogIn, LogOut, UserPlus, ChevronDown, GraduationCap } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,9 +14,10 @@ interface HeaderMenuProps {
   onLoginClick: () => void;
   onSignupClick: () => void;
   onSettingsClick: () => void;
+  onLearnClick?: () => void;
 }
 
-const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick }: HeaderMenuProps) => {
+const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick, onLearnClick }: HeaderMenuProps) => {
   const [user, setUser] = useState<SupabaseUser | null>(null);
 
   useEffect(() => {
@@ -48,6 +49,15 @@ const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick }: HeaderMenu
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56 bg-card border border-border z-50">
+        {onLearnClick && (
+          <>
+            <DropdownMenuItem onClick={onLearnClick} className="cursor-pointer">
+              <GraduationCap className="w-4 h-4 mr-2" />
+              Learn electronics
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {user ? (
           <>
             <div className="px-3 py-2">

@@ -13,6 +13,7 @@ import BuildJournal from "@/components/BuildJournal";
 import BoardKnowledge from "@/components/BoardKnowledge";
 import { useCustomBoards } from "@/hooks/useCustomBoards";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import type { StarterProject } from "@/data/starterProjects";
 
 interface WelcomePageProps {
   onContinue: () => void;
@@ -20,11 +21,12 @@ interface WelcomePageProps {
   language?: string;
   englishLevel?: string;
   onAskPal: (question: string, context: string) => void;
+  onStartProject: (project: StarterProject, board: string) => void;
 }
 
 const boards = ["Arduino", "ESP32", "Raspberry Pi", "STM32"];
 
-const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "easy", onAskPal }: WelcomePageProps) => {
+const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "easy", onAskPal, onStartProject }: WelcomePageProps) => {
   const { boards: customBoards, removeBoard } = useCustomBoards();
   const online = useOnlineStatus();
   const [addBoardOpen, setAddBoardOpen] = useState(false);
@@ -130,9 +132,9 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
 
       <HowItWorks />
 
-      <FeaturedProjects onStart={onContinue} />
+      <FeaturedProjects onStartProject={onStartProject} />
 
-      <LearningTracks />
+      <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
 
       <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
 

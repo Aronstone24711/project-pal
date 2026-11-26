@@ -94,8 +94,8 @@ const DebugProject = ({ language, onBack }: DebugProjectProps) => {
       } else {
         throw new Error("Invalid response from AI");
       }
-    } catch (err: any) {
-      toast({ title: "Analysis failed", description: err.message || "Please try again.", variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Analysis failed", description: (err instanceof Error ? err.message : '') || "Please try again.", variant: "destructive" });
     } finally {
       setIsAnalyzing(false);
     }

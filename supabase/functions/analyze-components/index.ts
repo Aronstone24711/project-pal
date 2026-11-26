@@ -42,7 +42,7 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    let messages: any[] = [];
+    let messages: Array<Record<string, unknown>> = [];
     
     if (action === 'identify') {
       if (!imageBase64) return invalid('An image is required.');
@@ -401,7 +401,7 @@ Return JSON with this exact structure:
           ? 'Use full engineering terminology and datasheet-level detail.'
           : 'Use clear standard language and explain each technical term once.';
 
-      const userContent: any[] = [
+      const userContent: Array<Record<string, unknown>> = [
         {
           type: "text",
           text: `My own project idea: ${idea}

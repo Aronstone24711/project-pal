@@ -40,7 +40,8 @@ const ProjectInstructions = ({ project, components, onBack, language, englishLev
   const toggleStepComplete = useCallback((stepNumber: number) => {
     setCompletedSteps((prev) => {
       const next = new Set(prev);
-      next.has(stepNumber) ? next.delete(stepNumber) : next.add(stepNumber);
+      if (next.has(stepNumber)) next.delete(stepNumber);
+      else next.add(stepNumber);
       return next;
     });
   }, []);
