@@ -110,7 +110,9 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  esbuild: mode === "production" ? { drop: ["console", "debugger"], legalComments: "none" } : {},
   build: {
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {
