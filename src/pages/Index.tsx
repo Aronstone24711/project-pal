@@ -204,7 +204,13 @@ const Index = () => {
   return (
     <>
       <WeatherBackdrop />
-      <div className="min-h-screen bg-transparent">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      >
+        Skip to main content
+      </a>
+      <div className="min-h-screen bg-transparent flex flex-col">
         <header className="border-b border-border/40 glass sticky top-0 z-40 rounded-none">
           <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -212,8 +218,8 @@ const Index = () => {
                 <img src={searchAllLogo} alt="Search All Logo" className="w-full h-full object-contain mix-blend-screen" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Search All</h1>
-                <p className="text-xs text-muted-foreground">Place Where Ideas Meet Innovation</p>
+                <p className="text-xl font-bold text-foreground font-display">Search All</p>
+                <p className="text-sm text-foreground/75">Place Where Ideas Meet Innovation</p>
               </div>
             </div>
             
@@ -246,7 +252,7 @@ const Index = () => {
           </div>
         </header>
 
-        <main className="container mx-auto px-4 py-6 pb-24">
+        <main id="main-content" tabIndex={-1} className="container mx-auto px-4 py-6 flex-1 outline-none">
           <Suspense fallback={<ScreenFallback />}>
           {state === "welcome" && (
             <WelcomePage
@@ -315,7 +321,7 @@ const Index = () => {
           </Suspense>
         </main>
 
-        <footer className="fixed bottom-0 left-0 right-0 py-4 text-center text-sm text-muted-foreground glass border-t border-border/40 rounded-none z-30">
+        <footer className="mt-10 py-6 text-center text-sm text-muted-foreground border-t border-border/40">
           Created by Leeroy Bansal
         </footer>
 

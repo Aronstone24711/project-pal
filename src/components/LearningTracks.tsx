@@ -1,9 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { CheckCircle2, ChevronRight, GraduationCap, Microchip, PlayCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, ChevronRight, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { allLessons, tracks, type Level } from "@/data/lessons";
+import { allLessons, tracks, type Lesson, type Level } from "@/data/lessons";
 import type { StarterProject } from "@/data/starterProjects";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 
@@ -19,66 +18,91 @@ const LearningTracks = ({ englishLevel = "easy", onStartProject, onAskPal }: Pro
   const progress = useLessonProgress();
   const [openId, setOpenId] = useState<string | null>(null);
   const level = (["easy", "medium", "hard"].includes(englishLevel) ? englishLevel : "easy") as Level;
-  const pct = (ids: string[]) => Math.round((ids.filter((id) => progress.completed.includes(id)).length / ids.length) * 100);
-  const overall = pct(allLessons.map((l) => l.id));
 
-  const open = (id: string | null) => { setOpenId(id); if (id) progress.setLastLesson(id); };
-  const resume = progress.lastLesson ?? allLessons.find((l) => !progress.completed.includes(l.id))?.id ?? allLessons[0].id;
+  const isDone = (id: string) => progress.completed.includes(id);
+  const doneCount = allLessons.filter((l) => isDone(l.id)).length;
+  const upNext: Lesson = allLessons.find((l) => !isDone(l.id)) ?? allLessons[0];
+  const started = doneCount > 0 || progress.lastLesson !== null;
+
+  const basics = tracks.find((t) => t.id === "beginner");
+  const advanced = tracks.find((t) => t.id === "expert");
+
+  const open = (id: string | null) => {
+    setOpenId(id);
+    if (id) progress.setLastLesson(id);
+  };
 
   useEffect(() => {
-    const h = () => open(resume);
-    window.addEventListener("searchall:open-learn", h);
-    return () => window.removeEventListener("searchall:open-learn", h);
+    const handler = () => open(upNext.id);
+    window.addEventListener("searchall:open-learn", handler);
+    return () => window.removeEventListener("searchall:open-learn", handler);
   });
 
+  const LessonRow = ({ lesson, number }: { lesson: Lesson; number: number }) => (
+    <li>
+      <button
+        type="button"
+        onClick={() => open(lesson.id)}
+        className="flex min-h-14 w-full items-center gap-4 rounded-lg px-3 py-2 text-left hover:bg-muted/50"
+      >
+        {isDone(lesson.id)
+          ? <CheckCircle2 className="h-6 w-6 shrink-0 text-primary" aria-label="Done" />
+          : <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-muted-foreground text-sm" aria-hidden="true">{number}</span>}
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-medium">{lesson.title}</span>
+          <span className="block text-sm text-muted-foreground">{lesson.summary}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </button>
+    </li>
+  );
+
   return (
-    <section id="learn" className="max-w-5xl mx-auto pt-20 scroll-mt-24" aria-labelledby="learning-tracks">
-      <div className="border-b border-border/60 pb-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="terminal-label">// learn electronics</p>
-          <h2 id="learning-tracks" className="mt-2 text-2xl md:text-3xl font-bold">Learn the idea, then build it</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Full lessons with quizzes and hands-on projects. Works offline.</p>
-        </div>
-        <div className="w-full sm:w-64">
-          <div className="flex justify-between text-xs text-muted-foreground mb-1"><span>Overall</span><span>{overall}%</span></div>
-          <Progress value={overall} aria-label="Overall progress" />
-          <Button size="sm" className="mt-3 gap-2 w-full" onClick={() => open(resume)}>
-            <PlayCircle className="h-4 w-4" />{progress.completed.length ? "Resume learning" : "Start learning"}
-          </Button>
+    <section id="learn" className="max-w-3xl mx-auto pt-20 scroll-mt-24" aria-labelledby="learning-tracks">
+      <h2 id="learning-tracks" className="text-3xl md:text-4xl font-bold">Learn electronics, one small step at a time</h2>
+      <p className="mt-3 max-w-prose text-lg text-muted-foreground">
+        Short lessons with a quick check at the end. No parts needed, and they work without internet.
+      </p>
+
+      <div className="mt-8 rounded-xl glass-strong p-6">
+        <p className="text-sm font-medium text-primary">{started ? "Up next" : "Start here"}</p>
+        <h3 className="mt-1 text-2xl font-semibold">{upNext.title}</h3>
+        <p className="mt-2 max-w-prose text-base text-muted-foreground">{upNext.summary}</p>
+        <Button size="lg" className="mt-5 h-12 gap-2 text-base" onClick={() => open(upNext.id)}>
+          <PlayCircle className="h-5 w-5" aria-hidden="true" />{started ? "Continue learning" : "Start the first lesson"}
+        </Button>
+        <div className="mt-5">
+          <div className="mb-1 flex justify-between text-sm text-muted-foreground">
+            <span>{doneCount} of {allLessons.length} lessons done</span>
+          </div>
+          <Progress value={Math.round((doneCount / allLessons.length) * 100)} className="h-2 bg-muted-foreground/30" aria-label="Lessons finished" />
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {tracks.map((track) => {
-          const p = pct(track.lessons.map((l) => l.id));
-          return (
-            <article key={track.id} className="rounded-lg glass p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded bg-primary/10 text-primary">
-                  {track.id === "beginner" ? <GraduationCap className="h-5 w-5" /> : <Microchip className="h-5 w-5" />}
-                </div>
-                <Badge variant="outline">{track.label}</Badge>
-              </div>
-              <h3 className="mt-4 font-display text-xl font-semibold">{track.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{track.description}</p>
-              <div className="mt-3 flex items-center gap-2"><Progress value={p} className="h-1.5" aria-label={`${track.title} progress`} /><span className="text-xs font-mono text-muted-foreground">{p}%</span></div>
-              <ul className="mt-4 space-y-1">
-                {track.lessons.map((lesson, index) => (
-                  <li key={lesson.id}>
-                    <Button variant="ghost" className="h-auto w-full justify-between gap-3 px-2 py-2 text-left" onClick={() => open(lesson.id)}>
-                      <span className="flex min-w-0 items-center gap-3">
-                        {progress.completed.includes(lesson.id) ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : <span className="font-mono text-xs text-muted-foreground w-4">0{index + 1}</span>}
-                        <span className="truncate text-sm">{lesson.title}</span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          );
-        })}
-      </div>
+      {basics && (
+        <div className="mt-10">
+          <h3 className="text-xl font-semibold">{basics.title}</h3>
+          <p className="mt-1 text-base text-muted-foreground">Go in order, or pick any lesson.</p>
+          <ol className="mt-3 space-y-1">
+            {basics.lessons.map((lesson, i) => <LessonRow key={lesson.id} lesson={lesson} number={i + 1} />)}
+          </ol>
+        </div>
+      )}
+
+      {advanced && (
+        <details className="group mt-8 rounded-xl border border-border">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-lg font-semibold">
+            <span>
+              {advanced.title}
+              <span className="block text-sm font-normal text-muted-foreground">{advanced.lessons.length} lessons for when the basics feel easy</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
+          </summary>
+          <ol className="space-y-1 px-1 pb-3">
+            {advanced.lessons.map((lesson, i) => <LessonRow key={lesson.id} lesson={lesson} number={i + 1} />)}
+          </ol>
+        </details>
+      )}
 
       {openId && (
         <Suspense fallback={null}>

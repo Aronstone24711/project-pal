@@ -8,7 +8,7 @@ const features = [
   },
   {
     icon: MessageSquareCode,
-    title: "Side-by-side assistant",
+    title: "Ask Pal any time",
     body: "A hardware mentor sits in the corner of every screen with wiring help, code fixes and plain-language explanations.",
   },
   {
@@ -18,17 +18,17 @@ const features = [
   },
   {
     icon: Baby,
-    title: "Tuned to your level",
+    title: "Matches your level",
     body: "Easy, medium or advanced wording — younger builders always get the simplest explanation automatically.",
   },
   {
     icon: ShieldCheck,
-    title: "Safety gated",
+    title: "Safety checks built in",
     body: "Unsafe or inappropriate ideas are declined with a safer alternative suggested instead.",
   },
   {
     icon: CloudSun,
-    title: "Live weather theme",
+    title: "Weather-matched colors",
     body: "The interface re-tints itself to the sky outside your window — sunny, rainy, hazy or late night.",
   },
 ];
@@ -36,7 +36,7 @@ const features = [
 const FeatureGrid = () => (
   <section className="max-w-5xl mx-auto pt-20" aria-labelledby="features">
     <div className="border-b border-border/60 pb-4">
-      <p className="terminal-label">// what you get</p>
+      <p className="terminal-label">What you get</p>
       <h2 id="features" className="mt-2 text-2xl md:text-3xl font-bold">
         Built for real workshops, not perfect ones
       </h2>
@@ -47,7 +47,7 @@ const FeatureGrid = () => (
         <li key={feature.title} className="rounded-lg glass p-5">
           <feature.icon className="w-5 h-5 text-primary" />
           <h3 className="mt-3 font-display font-semibold">{feature.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{feature.body}</p>
+          <p className="mt-2 text-base text-muted-foreground">{feature.body}</p>
         </li>
       ))}
     </ul>

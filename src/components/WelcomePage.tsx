@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import searchAllLogo from "@/assets/searchall-logo.png";
-import { Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff } from "lucide-react";
+import { Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap } from "lucide-react";
 import MyWorkspace from "@/components/MyWorkspace";
 import AddBoardDialog from "@/components/AddBoardDialog";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -30,58 +29,91 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
   const { boards: customBoards, removeBoard } = useCustomBoards();
   const online = useOnlineStatus();
   const [addBoardOpen, setAddBoardOpen] = useState(false);
+  const goToLearn = () => document.getElementById("learn")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <div className="relative">
-      <section className="max-w-5xl mx-auto pt-10 md:pt-16">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse-glow" />
-            <p className="terminal-label">// scan · build · debug</p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded border border-border px-2 py-0.5 text-[11px] font-mono text-muted-foreground">
-            {online ? (
-              <>
-                <Wifi className="w-3 h-3 text-primary" /> online mode
-              </>
-            ) : (
-              <>
-                <WifiOff className="w-3 h-3" /> offline mode
-              </>
-            )}
-          </span>
-        </div>
-
-        <h1 className="mt-8 font-display text-4xl md:text-6xl font-bold leading-[1.05]">
-          Ship real projects,
-          <br />
-          <span className="text-primary">ten times faster.</span>
-        </h1>
-
-        <p className="mt-6 max-w-xl text-base text-muted-foreground">
-          Search All scans the parts you already own — electronics, paper, household objects — then
-          hands you buildable projects with wiring diagrams, working code and step-by-step visuals.
+      <section className="max-w-5xl mx-auto pt-8 md:pt-14">
+        <p className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">
+          {online ? (
+            <>
+              <Wifi className="w-4 h-4 text-primary" aria-hidden="true" /> Online
+            </>
+          ) : (
+            <>
+              <WifiOff className="w-4 h-4" aria-hidden="true" /> Offline: lessons and saved projects still work
+            </>
+          )}
         </p>
 
-        <div className="mt-10 flex flex-col sm:flex-row gap-4">
-          <Button size="lg" onClick={onContinue} className="gap-2">
-            <ScanLine className="w-5 h-5" /> Start building <ArrowRight className="w-4 h-4" />
-          </Button>
-          <Button size="lg" variant="outline" onClick={onDebug} className="gap-2">
-            <Wrench className="w-5 h-5" /> Debug a project
-          </Button>
-        </div>
+        <h1 className="mt-6 max-w-3xl text-balance font-display text-4xl md:text-6xl font-bold leading-[1.1]">
+          Build electronics projects with the parts you already have
+        </h1>
 
-        <ul className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+          New to electronics? Start with a short lesson. Already have parts on your desk? Take a photo
+          and we will suggest what to build, show you how to wire it, and give you the code.
+        </p>
+
+        <h2 className="mt-12 text-xl font-semibold">What would you like to do?</h2>
+        <ul className="mt-4 grid gap-4 md:grid-cols-3">
+          <li>
+            <button
+              type="button"
+              onClick={goToLearn}
+              className="flex h-full w-full flex-col items-start rounded-xl glass-strong p-5 text-left transition-colors hover:border-primary"
+            >
+              <GraduationCap className="h-7 w-7 text-primary" aria-hidden="true" />
+              <span className="mt-3 text-xl font-semibold">Learn the basics</span>
+              <span className="mt-1 text-base text-muted-foreground">Short lessons with a quick quiz. No parts needed.</span>
+              <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
+                Start learning <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={onContinue}
+              className="flex h-full w-full flex-col items-start rounded-xl glass p-5 text-left transition-colors hover:border-primary"
+            >
+              <ScanLine className="h-7 w-7 text-primary" aria-hidden="true" />
+              <span className="mt-3 text-xl font-semibold">Build from my parts</span>
+              <span className="mt-1 text-base text-muted-foreground">Take a photo of what you have and get project ideas.</span>
+              <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
+                Scan my parts <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={onDebug}
+              className="flex h-full w-full flex-col items-start rounded-xl glass p-5 text-left transition-colors hover:border-primary"
+            >
+              <Wrench className="h-7 w-7 text-primary" aria-hidden="true" />
+              <span className="mt-3 text-xl font-semibold">Fix my project</span>
+              <span className="mt-1 text-base text-muted-foreground">Find out what is wrong with a project or its code.</span>
+              <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
+                Get help <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </button>
+          </li>
+        </ul>
+
+        <h2 className="mt-14 text-xl font-semibold">Pick your board</h2>
+        <p className="mt-1 text-base text-muted-foreground">A board is the small computer your project runs on. Not sure? Choose Arduino.</p>
+        <ul className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
           {boards.map((board) => (
             <li key={board}>
               <button
+                type="button"
                 onClick={onContinue}
-              className="w-full h-full min-h-[104px] text-left rounded-lg glass p-4 hover:border-primary transition-colors"
+                className="w-full h-full min-h-[104px] text-left rounded-lg glass p-4 hover:border-primary transition-colors"
               >
-                <Cpu className="w-5 h-5 text-primary" />
-                <p className="mt-3 font-display font-semibold">{board}</p>
-                <p className="text-xs text-muted-foreground mt-1">Wiring + code</p>
+                <Cpu className="w-5 h-5 text-primary" aria-hidden="true" />
+                <span className="mt-3 block font-display text-lg font-semibold">{board}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">Wiring and code</span>
               </button>
             </li>
           ))}
@@ -89,52 +121,47 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           {customBoards.map((board) => (
             <li key={board.id} className="rounded-lg glass p-4 relative">
               <div className="flex items-start justify-between gap-2">
-                <Cpu className="w-5 h-5 text-primary" />
+                <Cpu className="w-5 h-5 text-primary" aria-hidden="true" />
                 <button
+                  type="button"
                   onClick={() => removeBoard(board.id)}
-                  className="text-muted-foreground hover:text-destructive"
+                  className="flex h-11 w-11 -m-3 items-center justify-center text-muted-foreground hover:text-destructive"
                   aria-label={`Remove ${board.name}`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-              <p className="mt-3 font-display font-semibold leading-tight">{board.name}</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {board.details?.mcu || (board.source === "offline" ? "Saved offline" : "Wiring + code")}
+              <p className="mt-3 font-display text-lg font-semibold leading-tight">{board.name}</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {board.details?.mcu || (board.source === "offline" ? "Saved offline" : "Wiring and code")}
               </p>
               {board.details?.logicVoltage && (
-                <p className="text-[11px] font-mono text-primary mt-2">{board.details.logicVoltage}</p>
+                <p className="text-sm font-mono text-primary mt-2">{board.details.logicVoltage}</p>
               )}
             </li>
           ))}
 
           <li>
             <button
+              type="button"
               onClick={() => setAddBoardOpen(true)}
-              className="w-full h-full min-h-[104px] rounded-lg border border-dashed border-border bg-transparent p-4 text-left hover:border-primary transition-colors"
+              className="w-full h-full min-h-[104px] rounded-lg border border-dashed border-muted-foreground/60 bg-transparent p-4 text-left hover:border-primary transition-colors"
             >
-              <Plus className="w-5 h-5 text-primary" />
-              <p className="mt-3 font-display font-semibold">Add board</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {online ? "Fetch specs online" : "Save offline for now"}
-              </p>
+              <Plus className="w-5 h-5 text-primary" aria-hidden="true" />
+              <span className="mt-3 block font-display text-lg font-semibold">Add a board</span>
+              <span className="mt-1 block text-sm text-muted-foreground">
+                {online ? "We look up its details online" : "Save it now, add details later"}
+              </span>
             </button>
           </li>
         </ul>
-
-        <div className="mt-14 flex items-center gap-3 text-sm text-muted-foreground">
-          <span className="w-8 h-8 rounded bg-background flex items-center justify-center overflow-hidden border border-border">
-            <img src={searchAllLogo} alt="Search All logo" className="w-full h-full object-contain" />
-          </span>
-          Place Where Ideas Meet Innovation
-        </div>
       </section>
 
       <HowItWorks />
 
-      <FeaturedProjects onStartProject={onStartProject} />
-
       <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
+
+      <FeaturedProjects onStartProject={onStartProject} />
 
       <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
 
@@ -148,20 +175,18 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
 
       <section className="max-w-5xl mx-auto pt-20">
         <div className="rounded-lg glass-strong p-8 md:p-10 text-center">
-          <p className="terminal-label">// ready when you are</p>
           <h2 className="mt-3 font-display text-2xl md:text-3xl font-bold">
-            Grab your parts and start the first build
+            Ready to build something?
           </h2>
-          <p className="mt-3 text-sm text-muted-foreground max-w-xl mx-auto">
-            Scanning takes a few seconds, and everything you generate stays available on this device —
-            even with the Wi-Fi off.
+          <p className="mt-3 text-base text-muted-foreground max-w-xl mx-auto">
+            Scanning takes a few seconds. Everything you create stays on this device, even when you are offline.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <Button size="lg" onClick={onContinue} className="gap-2">
-              <ScanLine className="w-5 h-5" /> Start building <ArrowRight className="w-4 h-4" />
+              <ScanLine className="w-5 h-5" aria-hidden="true" /> Scan my parts <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Button>
             <Button size="lg" variant="outline" onClick={onDebug} className="gap-2">
-              <Wrench className="w-5 h-5" /> Debug a project
+              <Wrench className="w-5 h-5" aria-hidden="true" /> Fix my project
             </Button>
           </div>
         </div>

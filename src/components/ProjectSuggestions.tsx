@@ -7,9 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Component, Project } from "@/types/arduino";
 import { EnglishLevel } from "./EnglishLevelSelector";
-import projectNightLamp from "@/assets/project-night-lamp.jpg";
-import projectPlantMonitor from "@/assets/project-plant-monitor.jpg";
-import projectRover from "@/assets/project-rover.jpg";
+import { illustrationFor } from "@/data/starterProjects";
 
 interface ProjectSuggestionsProps {
   components: Component[];
@@ -27,12 +25,7 @@ const difficultyColors = {
   advanced: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
-const projectImage = (project: Project) => {
-  const text = `${project.name} ${project.tags?.join(" ") || ""}`.toLowerCase();
-  if (text.includes("plant") || text.includes("moisture")) return projectPlantMonitor;
-  if (text.includes("rover") || text.includes("robot") || project.difficulty === "advanced") return projectRover;
-  return projectNightLamp;
-};
+const projectImage = (project: Project) => illustrationFor(project.name, project.tags, project.difficulty);
 
 const ProjectSuggestions = ({ 
   components, 
@@ -125,7 +118,7 @@ const ProjectSuggestions = ({
               className="cursor-pointer hover:border-primary transition-all hover:shadow-lg group"
               onClick={() => onProjectSelect(project)}
             >
-              <img src={projectImage(project)} alt={`${project.name} project example`} width={1024} height={1024} loading="lazy" className="aspect-[16/9] w-full object-cover rounded-t-lg" />
+              <img src={projectImage(project)} alt={`Wiring sketch for ${project.name}`} width={800} height={600} loading="lazy" className="aspect-[4/3] w-full object-cover rounded-t-lg" />
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-2">
                   <CardTitle className="text-lg leading-tight">{project.name}</CardTitle>

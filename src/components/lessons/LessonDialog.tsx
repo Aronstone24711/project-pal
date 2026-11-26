@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, MessageCircle, Play, ShieldAlert, XCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, MessageCircle, Play, ShieldAlert, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { allLessons, tracks, type Level } from "@/data/lessons";
 import { BOARDS, starterProjects, type StarterProject } from "@/data/starterProjects";
@@ -19,137 +20,220 @@ interface Props {
   onAskPal: (q: string, ctx: string) => void;
 }
 
+/** A lesson is shown one small step at a time. */
+type Step =
+  | { kind: "intro" }
+  | { kind: "idea"; index: number }
+  | { kind: "terms" }
+  | { kind: "quiz"; index: number }
+  | { kind: "build" };
+
 const LessonDialog = ({ lessonId, onLessonChange, level, completed, board, onBoardChange, onToggleComplete, onStartProject, onAskPal }: Props) => {
-  const index = allLessons.findIndex((l) => l.id === lessonId);
-  const lesson = index >= 0 ? allLessons[index] : null;
+  const lesson = allLessons.find((l) => l.id === lessonId) ?? null;
+  const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => { setAnswers({}); titleRef.current?.focus(); }, [lessonId]);
+  const steps = useMemo<Step[]>(() => {
+    if (!lesson) return [];
+    const list: Step[] = [{ kind: "intro" }];
+    lesson.sections.forEach((_, index) => list.push({ kind: "idea", index }));
+    if (lesson.keyTerms.length) list.push({ kind: "terms" });
+    lesson.quiz.forEach((_, index) => list.push({ kind: "quiz", index }));
+    if (lesson.projects.length) list.push({ kind: "build" });
+    return list;
+  }, [lesson]);
 
-  if (!lesson) return null;
+  // Start every lesson at the first step.
+  useEffect(() => { setStepIndex(0); setAnswers({}); }, [lessonId]);
+  // Move focus to the new step's heading so keyboard and screen reader users follow along.
+  useEffect(() => { headingRef.current?.focus(); }, [stepIndex, lessonId]);
+
+  if (!lesson || steps.length === 0) return null;
+
   const track = tracks.find((t) => t.lessons.some((l) => l.id === lesson.id))!;
-  const pos = track.lessons.findIndex((l) => l.id === lesson.id);
-  const done = completed.includes(lesson.id);
-  const go = (d: number) => { const n = allLessons[index + d]; if (n) onLessonChange(n.id); };
+  const lessonNumber = track.lessons.findIndex((l) => l.id === lesson.id) + 1;
+  const step = steps[Math.min(stepIndex, steps.length - 1)];
+  const isLast = stepIndex >= steps.length - 1;
+  const percent = Math.round(((stepIndex + 1) / steps.length) * 100);
+  const nextLesson = allLessons[allLessons.findIndex((l) => l.id === lesson.id) + 1];
+
+  const finish = () => {
+    if (!completed.includes(lesson.id)) onToggleComplete(lesson.id);
+    onLessonChange(null);
+  };
+
+  const heading =
+    step.kind === "intro" ? "What you will learn"
+    : step.kind === "idea" ? lesson.sections[step.index].title
+    : step.kind === "terms" ? "Words to know"
+    : step.kind === "quiz" ? `Quick check ${step.index + 1} of ${lesson.quiz.length}`
+    : "Try it yourself";
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onLessonChange(null)}>
-      <DialogContent className="max-w-5xl w-[calc(100vw-1rem)] h-[90vh] p-0 gap-0 flex overflow-hidden">
-        <nav aria-label="Lessons" className="hidden md:block w-64 shrink-0 border-r border-border overflow-y-auto p-3">
-          {tracks.map((t) => (
-            <div key={t.id} className="mb-4">
-              <p className="terminal-label px-2 mb-1">{t.title}</p>
-              {t.lessons.map((l) => (
-                <button key={l.id} onClick={() => onLessonChange(l.id)} aria-current={l.id === lesson.id ? "page" : undefined}
-                  className={cn("w-full flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", l.id === lesson.id && "bg-primary/10 text-primary")}>
-                  {completed.includes(l.id) ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" /> : <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-border" />}
-                  <span className="truncate">{l.title}</span>
-                </button>
-              ))}
-            </div>
-          ))}
-        </nav>
-
-        <div className="flex-1 min-w-0 flex flex-col">
-          <div className="md:hidden flex gap-1 px-4 pt-4" aria-label="Lesson stepper">
-            {track.lessons.map((l, i) => (
-              <button key={l.id} aria-label={`Lesson ${i + 1}: ${l.title}`} onClick={() => onLessonChange(l.id)}
-                className={cn("h-1.5 flex-1 rounded-full", i === pos ? "bg-primary" : completed.includes(l.id) ? "bg-primary/50" : "bg-muted")} />
-            ))}
+    <Dialog open onOpenChange={(open) => !open && onLessonChange(null)}>
+      <DialogContent className="max-w-2xl w-[calc(100vw-1rem)] max-h-[92vh] p-0 gap-0 flex flex-col overflow-hidden">
+        <div className="px-5 pt-5 pb-4 border-b border-border pr-14">
+          <DialogTitle className="text-base font-medium text-muted-foreground">
+            {track.title}, lesson {lessonNumber}: <span className="text-foreground">{lesson.title}</span>
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Step {stepIndex + 1} of {steps.length}. Use the Next and Back buttons to move through the lesson.
+          </DialogDescription>
+          <div className="mt-3 flex items-center gap-3">
+            <Progress value={percent} className="h-2 bg-muted-foreground/30" aria-label="Lesson progress" />
+            <span className="shrink-0 text-sm text-muted-foreground" aria-hidden="true">{stepIndex + 1} / {steps.length}</span>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
-            <DialogHeader className="text-left">
-              <p className="terminal-label">{track.title} · {pos + 1}/{track.lessons.length}</p>
-              <DialogTitle ref={titleRef} tabIndex={-1} className="text-2xl outline-none">{lesson.title}</DialogTitle>
-              <DialogDescription>{lesson.intro[level]}</DialogDescription>
-            </DialogHeader>
+        </div>
 
-            <ol className="space-y-4">
-              {lesson.sections.map((s, i) => (
-                <li key={s.title} className="rounded-lg glass p-4">
-                  <h3 className="font-semibold"><span className="font-mono text-xs text-primary mr-2">0{i + 1}</span>{s.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{s.body}</p>
-                  {s.analogy && <p className="mt-2 flex gap-2 text-sm"><Lightbulb className="h-4 w-4 shrink-0 text-primary mt-0.5" />{s.analogy}</p>}
-                </li>
-              ))}
-            </ol>
+        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+          <div className="mx-auto max-w-prose">
+            <h2 ref={headingRef} tabIndex={-1} className="text-2xl sm:text-3xl font-semibold outline-none">{heading}</h2>
 
-            <section>
-              <h3 className="font-semibold mb-2">Key terms</h3>
-              <dl className="grid gap-2 sm:grid-cols-2">
-                {lesson.keyTerms.map((k) => (
-                  <div key={k.term} className="rounded border border-border p-2 text-sm"><dt className="font-mono text-primary">{k.term}</dt><dd className="text-muted-foreground">{k.meaning}</dd></div>
-                ))}
-              </dl>
-            </section>
-
-            {lesson.safety && (
-              <div className="flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-destructive mt-0.5" /><p><strong>Safety note: </strong>{lesson.safety}</p>
+            {step.kind === "intro" && (
+              <div className="mt-4 space-y-5">
+                <p className="text-lg leading-relaxed">{lesson.intro[level]}</p>
+                <ul className="space-y-2">
+                  {lesson.sections.map((s) => (
+                    <li key={s.title} className="flex gap-3 text-base">
+                      <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                      <span>{s.title}</span>
+                    </li>
+                  ))}
+                </ul>
+                {lesson.safety && (
+                  <div className="flex gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-base">
+                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+                    <p><strong>Stay safe: </strong>{lesson.safety}</p>
+                  </div>
+                )}
               </div>
             )}
 
-            <section>
-              <h3 className="font-semibold mb-2">Quick quiz</h3>
-              <div className="space-y-4">
-                {lesson.quiz.map((qq, qi) => {
-                  const picked = answers[qi];
-                  return (
-                    <fieldset key={qq.question} className="rounded-lg glass p-4">
-                      <legend className="sr-only">{qq.question}</legend>
-                      <p className="text-sm font-medium">{qi + 1}. {qq.question}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {qq.options.map((o, oi) => (
-                          <Button key={o} size="sm" variant={picked === oi ? (oi === qq.answer ? "default" : "destructive") : "outline"}
-                            onClick={() => setAnswers((a) => ({ ...a, [qi]: oi }))} aria-pressed={picked === oi}>{o}</Button>
-                        ))}
-                      </div>
-                      {picked !== undefined && (
-                        <p role="status" className="mt-2 flex gap-2 text-sm">
-                          {picked === qq.answer ? <CheckCircle2 className="h-4 w-4 text-primary shrink-0" /> : <XCircle className="h-4 w-4 text-destructive shrink-0" />}
-                          {picked === qq.answer ? "Correct! " : "Not quite. "}{qq.explanation}
-                        </p>
-                      )}
-                    </fieldset>
-                  );
-                })}
+            {step.kind === "idea" && (
+              <div className="mt-4 space-y-5">
+                <p className="text-sm text-muted-foreground">Idea {step.index + 1} of {lesson.sections.length}</p>
+                <p className="text-lg leading-relaxed">{lesson.sections[step.index].body}</p>
+                {lesson.sections[step.index].analogy && (
+                  <p className="flex gap-3 rounded-lg border border-primary/30 bg-primary/10 p-4 text-base">
+                    <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{lesson.sections[step.index].analogy}</span>
+                  </p>
+                )}
               </div>
-            </section>
+            )}
 
-            <section>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3 className="font-semibold">Build it</h3>
-                <Select value={board} onValueChange={onBoardChange}>
-                  <SelectTrigger className="w-40" aria-label="Board"><SelectValue /></SelectTrigger>
-                  <SelectContent>{BOARDS.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {lesson.projects.map((pid) => starterProjects[pid]).filter(Boolean).map((p) => (
-                  <div key={p.id} className="rounded-lg glass overflow-hidden">
-                    <img src={p.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
-                    <div className="p-3">
-                      <p className="font-semibold">{p.name}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{p.description}</p>
-                      <Button size="sm" className="mt-3 gap-2" onClick={() => onStartProject(p, board)}><Play className="h-3.5 w-3.5" />Start this project</Button>
-                    </div>
+            {step.kind === "terms" && (
+              <dl className="mt-4 space-y-3">
+                {lesson.keyTerms.map((k) => (
+                  <div key={k.term} className="rounded-lg border border-border p-4">
+                    <dt className="font-mono text-base text-primary">{k.term}</dt>
+                    <dd className="mt-1 text-base">{k.meaning}</dd>
                   </div>
                 ))}
-              </div>
-            </section>
-          </div>
+              </dl>
+            )}
 
-          <div className="border-t border-border p-3 flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous lesson"><ChevronLeft className="h-4 w-4" /></Button>
-            <Button size="sm" variant={done ? "secondary" : "default"} onClick={() => onToggleComplete(lesson.id)} className="gap-1">
-              <CheckCircle2 className="h-4 w-4" />{done ? "Completed" : "Mark complete"}
-            </Button>
-            <Button size="sm" variant="ghost" className="gap-1" onClick={() => onAskPal(`Help me understand "${lesson.title}". `, `Lesson: ${lesson.title} — ${lesson.summary}. Key ideas: ${lesson.sections.map((s) => s.title).join(", ")}. Board: ${board}`)}>
-              <MessageCircle className="h-4 w-4" /><span className="hidden sm:inline">Ask Pal about this lesson</span><span className="sm:hidden">Ask Pal</span>
-            </Button>
-            <Button variant="outline" size="sm" className="ml-auto" onClick={() => go(1)} disabled={index === allLessons.length - 1} aria-label="Next lesson"><ChevronRight className="h-4 w-4" /></Button>
+            {step.kind === "quiz" && (() => {
+              const qq = lesson.quiz[step.index];
+              const picked = answers[step.index];
+              return (
+                <fieldset className="mt-4">
+                  <legend className="text-lg leading-relaxed">{qq.question}</legend>
+                  <div className="mt-4 grid gap-3">
+                    {qq.options.map((option, oi) => {
+                      const isPicked = picked === oi;
+                      const isRight = oi === qq.answer;
+                      return (
+                        <Button
+                          key={option}
+                          type="button"
+                          variant="outline"
+                          size="lg"
+                          aria-pressed={isPicked}
+                          onClick={() => setAnswers((a) => ({ ...a, [step.index]: oi }))}
+                          className={cn(
+                            "h-auto min-h-12 justify-start whitespace-normal py-3 text-left text-base",
+                            isPicked && isRight && "border-primary bg-primary/15",
+                            isPicked && !isRight && "border-destructive bg-destructive/15",
+                          )}
+                        >
+                          {option}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <div role="status" aria-live="polite" className="mt-4 min-h-[3.5rem]">
+                    {picked !== undefined && (
+                      <p className="flex gap-3 text-base">
+                        {picked === qq.answer
+                          ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                          : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />}
+                        <span><strong>{picked === qq.answer ? "Correct. " : "Not quite. "}</strong>{qq.explanation}</span>
+                      </p>
+                    )}
+                  </div>
+                </fieldset>
+              );
+            })()}
+
+            {step.kind === "build" && (
+              <div className="mt-4 space-y-5">
+                <p className="text-lg leading-relaxed">Put the lesson to work. Pick your board, then start a project that uses it.</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label htmlFor="lesson-board" className="text-base">Your board</label>
+                  <Select value={board} onValueChange={onBoardChange}>
+                    <SelectTrigger id="lesson-board" className="h-11 w-48 text-base"><SelectValue /></SelectTrigger>
+                    <SelectContent>{BOARDS.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <ul className="grid gap-4">
+                  {lesson.projects.map((pid) => starterProjects[pid]).filter(Boolean).map((p) => (
+                    <li key={p.id} className="overflow-hidden rounded-lg glass sm:flex">
+                      <img src={p.image} alt={`Wiring sketch for ${p.name}`} loading="lazy" className="aspect-[4/3] w-full bg-[#0f1613] object-contain sm:aspect-auto sm:w-52 sm:shrink-0" />
+                      <div className="p-4">
+                        <p className="text-lg font-semibold">{p.name}</p>
+                        <p className="mt-1 text-base text-muted-foreground">{p.description}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">About {p.time}</p>
+                        <Button className="mt-3 h-11 gap-2" onClick={() => onStartProject(p, board)}>
+                          <Play className="h-4 w-4" aria-hidden="true" />Start this project
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 border-t border-border px-4 py-3 sm:px-6">
+          <Button variant="ghost" className="h-11 gap-2 text-base" onClick={() => setStepIndex((i) => Math.max(0, i - 1))} disabled={stepIndex === 0}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back
+          </Button>
+          <Button
+            variant="ghost"
+            className="h-11 gap-2 text-base"
+            onClick={() => onAskPal(`Help me understand "${lesson.title}". `, `Lesson: ${lesson.title} — ${lesson.summary}. Key ideas: ${lesson.sections.map((s) => s.title).join(", ")}. Board: ${board}`)}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />Ask Pal
+          </Button>
+          {isLast ? (
+            <div className="ml-auto flex gap-2">
+              {nextLesson && (
+                <Button variant="outline" className="hidden h-11 text-base sm:inline-flex" onClick={() => { if (!completed.includes(lesson.id)) onToggleComplete(lesson.id); onLessonChange(nextLesson.id); }}>
+                  Next lesson
+                </Button>
+              )}
+              <Button className="h-11 gap-2 text-base" onClick={finish}>
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />Finish lesson
+              </Button>
+            </div>
+          ) : (
+            <Button className="ml-auto h-11 min-w-28 gap-2 text-base" onClick={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}>
+              Next<ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>

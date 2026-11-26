@@ -143,7 +143,25 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    font-size: 1rem;
+    line-height: 1.65;
     transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* Always show where keyboard focus is. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Respect people who ask for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -187,8 +205,14 @@
 }
 
 @layer utilities {
+  /* Small heading above a section: plain sentence case, readable size. */
   .terminal-label {
-    @apply font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground;
+    @apply text-sm font-medium text-primary;
+  }
+
+  /* Red text on the dark background needs a lighter red to stay readable. */
+  .text-destructive {
+    color: hsl(0 90% 78%);
   }
 
   /* Translucent glass surfaces (weather tints show through) */

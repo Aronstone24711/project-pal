@@ -62,7 +62,7 @@ const BoardKnowledge = ({ englishLevel, customBoards = [], onAskPal }: BoardKnow
   return (
     <section className="mx-auto max-w-5xl pt-20" aria-labelledby="board-knowledge-title">
       <div className="border-b border-border/60 pb-4">
-        <p className="terminal-label">// board field guide</p>
+        <p className="terminal-label">Board field guide</p>
         <h2 id="board-knowledge-title" className="mt-2 text-2xl font-bold md:text-3xl">Know your board</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{englishLevel === "hard" ? "Pin reference, component behavior, and practical circuit examples." : englishLevel === "medium" ? "Plain-language pin functions, components, and practical examples." : "Simple words explain what pins and parts do, with safe steps to try."}</p>
       </div>

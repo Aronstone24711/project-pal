@@ -41,7 +41,7 @@ const BuildJournal = () => {
   return (
     <section className="max-w-5xl mx-auto pt-20" aria-labelledby="build-journal">
       <div className="border-b border-border/60 pb-4">
-        <p className="terminal-label">// maker journal</p>
+        <p className="terminal-label">Maker journal</p>
         <h2 id="build-journal" className="mt-2 text-2xl md:text-3xl font-bold">Show what you made</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Post a photo and a short story. Your build notes stay available on this device.</p>
       </div>
@@ -56,8 +56,11 @@ const BuildJournal = () => {
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(event) => handleImage(event.target.files?.[0])} />
           <Button type="button" variant="outline" className="gap-2" onClick={() => fileRef.current?.click()}><ImagePlus className="h-4 w-4" />{image ? "Change photo" : "Add project photo"}</Button>
           {image && <img src={image} alt="Selected project preview" className="h-10 w-10 rounded object-cover" />}
-          <Button type="submit" className="ml-auto gap-2" disabled={!title.trim() || !description.trim()}><PenLine className="h-4 w-4" />Publish story</Button>
+          <Button type="submit" className="ml-auto gap-2" disabled={!title.trim() || !description.trim()} aria-describedby="journal-hint"><PenLine className="h-4 w-4" />Publish story</Button>
         </div>
+        {(!title.trim() || !description.trim()) && (
+          <p id="journal-hint" className="mt-2 text-sm text-muted-foreground">Add a project name and a short description to publish.</p>
+        )}
       </form>
 
       {posts.length > 0 && (

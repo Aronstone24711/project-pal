@@ -166,7 +166,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
   return (
     <section className="w-full max-w-5xl mx-auto pt-16" aria-labelledby="your-projects">
       <div className="border-b border-border/60 pb-4">
-        <p className="terminal-label">// your workspace</p>
+        <p className="terminal-label">Your workspace</p>
         <h2 id="your-projects" className="text-2xl md:text-3xl font-bold mt-2">
           Projects made by you
         </h2>
@@ -231,10 +231,16 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
               attached
             </span>
           )}
-          <Button type="submit" className="gap-2 ml-auto" disabled={creating || (!idea.trim() && !name.trim())}>
+          <Button type="submit" className="gap-2 ml-auto" disabled={creating || (!idea.trim() && !name.trim())} aria-describedby="workspace-hint">
             <Sparkles className="w-4 h-4" /> {online ? "Create my project" : "Save offline"}
           </Button>
         </div>
+
+        {!creating && !idea.trim() && !name.trim() && (
+          <p id="workspace-hint" className="text-sm text-muted-foreground">
+            Write your idea or give it a name, and this button will turn on.
+          </p>
+        )}
 
         {!online && (
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -346,7 +352,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
           {openProject?.plan && (
             <div className="space-y-6">
               <div>
-                <p className="terminal-label">// parts</p>
+                <p className="terminal-label">Parts</p>
                 <ul className="mt-2 space-y-1 text-sm">
                   {openProject.plan.project.components?.map((c, i) => (
                     <li key={i} className="text-muted-foreground">
@@ -358,7 +364,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
               </div>
 
               <div>
-                <p className="terminal-label">// steps</p>
+                <p className="terminal-label">Steps</p>
                 <ol className="mt-2 space-y-4">
                   {openProject.plan.project.steps?.map((step) => (
                     <li key={step.stepNumber} className="rounded border border-border/60 p-4">
@@ -391,7 +397,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
               {openProject.plan.project.code?.code && (
                 <div>
                   <div className="flex items-center justify-between">
-                    <p className="terminal-label">// {openProject.plan.project.code.filename}</p>
+                    <p className="terminal-label">{openProject.plan.project.code.filename}</p>
                     <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => copyCode(openProject.plan!.project.code.code)}>
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} Copy
                     </Button>
@@ -405,7 +411,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
 
               {openProject.plan.project.troubleshooting?.length > 0 && (
                 <div>
-                  <p className="terminal-label">// if it does not work</p>
+                  <p className="terminal-label">If it does not work</p>
                   <ul className="mt-2 space-y-2 text-sm">
                     {openProject.plan.project.troubleshooting.map((item, i) => (
                       <li key={i}>

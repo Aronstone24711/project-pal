@@ -16,7 +16,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["Outfit", "system-ui", "sans-serif"],
         display: ["Outfit", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },

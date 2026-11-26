@@ -26,7 +26,7 @@ const steps = [
 const HowItWorks = () => (
   <section className="max-w-5xl mx-auto pt-20" aria-labelledby="how-it-works">
     <div className="border-b border-border/60 pb-4">
-      <p className="terminal-label">// how it works</p>
+      <p className="terminal-label">How it works</p>
       <h2 id="how-it-works" className="mt-2 text-2xl md:text-3xl font-bold">
         From a pile of parts to a working build
       </h2>
@@ -40,7 +40,7 @@ const HowItWorks = () => (
             <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
           </div>
           <h3 className="mt-3 font-display font-semibold">{step.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{step.body}</p>
+          <p className="mt-2 text-base text-muted-foreground">{step.body}</p>
         </li>
       ))}
     </ol>

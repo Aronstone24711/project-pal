@@ -126,8 +126,7 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
       <Button
         onClick={() => setOpen(true)}
         size="lg"
-        className="fixed bottom-20 right-4 z-50 gap-2 shadow-lg glow-primary"
-        aria-label="Open build assistant"
+        className="fixed bottom-4 right-4 z-50 gap-2 shadow-lg glow-primary"
       >
         <Bot className="w-5 h-5" /> Ask Pal
       </Button>
@@ -146,7 +145,7 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
           </span>
           <div>
             <p className="font-display text-sm font-semibold leading-none">Pal · build assistant</p>
-            <p className="terminal-label mt-1">code · wiring · diagrams</p>
+            <p className="terminal-label mt-1">Code, wiring and diagrams</p>
           </div>
         </div>
         <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close assistant">

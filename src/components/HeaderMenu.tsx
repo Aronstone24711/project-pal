@@ -41,7 +41,7 @@ const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick, onLearnClick
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-2 p-2 rounded-xl hover:bg-muted/50 transition-colors">
+        <button aria-label="Account menu" className="flex items-center gap-2 p-2 min-h-11 min-w-11 rounded-xl hover:bg-muted/50 transition-colors">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
             <User className="w-4 h-4 text-primary-foreground" />
           </div>
