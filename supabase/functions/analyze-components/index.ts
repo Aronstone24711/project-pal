@@ -9,6 +9,37 @@ const corsHeaders = {
 const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
 const allowedActions = new Set(['identify', 'suggest_projects', 'get_instructions', 'fix_code', 'board_info', 'custom_project']);
 
+const norm = (value: unknown) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Keeps only parts the user really has, drops projects built on nothing they own, and puts the best fits first. */
+function refineProjects(projects: Array<Record<string, unknown>>, owned: string[]) {
+  const ownedNorm = owned.map(norm).filter(Boolean);
+  const matchOwned = (item: unknown) => {
+    const n = norm(item);
+    return !!n && ownedNorm.some((o) => o === n || o.includes(n) || n.includes(o));
+  };
+  const seen = new Set<string>();
+  return projects
+    .filter((p) => p && typeof p === 'object' && typeof p.name === 'string')
+    .map((p) => {
+      const used = Array.isArray(p.componentsUsed) ? p.componentsUsed.filter(matchOwned) : [];
+      const missing = Array.isArray(p.missingParts) ? p.missingParts.map((m) => String(m).slice(0, 60)).slice(0, 2) : [];
+      const fit = used.length / Math.max(1, used.length + missing.length);
+      return { ...p, componentsUsed: used, missingParts: missing, fit };
+    })
+    .filter((p) => {
+      const key = norm(p.name);
+      if (!p.componentsUsed.length || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => b.fit - a.fit)
+    .slice(0, 6);
+}
+
+// Quick lookup tasks use the faster model. Long build guides and code fixes keep the stronger one.
+const FAST_ACTIONS = new Set(['identify', 'suggest_projects', 'board_info']);
+
 const respond = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: jsonHeaders });
 
@@ -50,6 +81,7 @@ serve(async (req) => {
     }
 
     let messages: Array<Record<string, unknown>> = [];
+    let ownedNames: string[] = [];
     
     if (action === 'identify') {
       if (!imageBase64) return invalid('An image is required.');
@@ -112,6 +144,7 @@ Be thorough and identify EVERYTHING you can see - paper, pencils, used pens, car
         };
       });
       if (components.some((item: { name: string | null } | null) => !item?.name)) return invalid('Each component needs a name.');
+      ownedNames = components.map((item: { name: string | null } | null) => item!.name as string);
       const safety = checkSafety(JSON.stringify(components));
       if (safety.blocked) return respond(refusalPayload(safety), 422);
       // Suggest projects based on identified items (can be anything!)
@@ -125,6 +158,8 @@ Be thorough and identify EVERYTHING you can see - paper, pencils, used pens, car
         ? 'Use technical terminology and detailed explanations suitable for experienced makers and engineers.'
         : 'Use clear, standard vocabulary with straightforward explanations.';
       
+      const avoidNames = Array.isArray(body.avoid) ? body.avoid.slice(0, 20).map((n: unknown) => safeString(n, 80)).filter(Boolean) : [];
+      const avoidInstruction = avoidNames.length ? `The user has already seen these ideas, so suggest different ones: ${JSON.stringify(avoidNames)}.` : '';
       messages = [
         {
           role: "system",
@@ -159,12 +194,20 @@ Return a JSON response with this exact structure:
       "description": "Brief description of what the project does or creates",
       "estimatedTime": "30 mins",
       "componentsUsed": ["Item 1", "Item 2"],
+      "missingParts": [],
       "tags": ["Craft", "Fun", "Educational", "Decoration", "Toy", "Useful"]
     }
   ]
 }
 
-Suggest 5-8 diverse projects ranging from simple to complex. Be creative! For advanced projects, think real engineering — automated mechanisms, programmable systems, sensor-driven devices, complex structural builds, or multi-component machines.`
+PRECISION RULES (follow strictly):
+- Every project must be buildable with the items the user listed. "componentsUsed" may ONLY contain items copied exactly from the user's list. Never invent items they did not list.
+- If a project truly needs something small that is not listed (a resistor, a USB cable, tape), name it in "missingParts" (at most 2 items). Otherwise leave "missingParts" empty. Prefer projects with no missing parts.
+- Do not suggest a project that needs a sensor, display, motor or board the user did not list.
+- Keep "description" to one short sentence. Keep it factual: say what the finished project does.
+- "estimatedTime" must match the difficulty rules above.
+- Suggest exactly 6 projects: 2 beginner, 2 intermediate, 2 advanced when the items allow it; fewer is fine if the items cannot support a level. Do not repeat ideas.
+${avoidInstruction}`
         },
         {
           role: "user",
@@ -481,8 +524,10 @@ Return JSON with this exact structure:
       },
       signal: controller.signal,
       body: JSON.stringify({
-        model: "google/gemini-2.5-pro",
+        model: FAST_ACTIONS.has(action) ? "google/gemini-2.5-flash" : "google/gemini-2.5-pro",
         messages,
+        // Lower temperature gives steadier, more accurate answers for lookup-style tasks.
+        ...(FAST_ACTIONS.has(action) ? { temperature: 0.3, max_tokens: 3000 } : {}),
         response_format: { type: "json_object" }
       }),
     }).finally(() => clearTimeout(timeout));
@@ -515,6 +560,10 @@ Return JSON with this exact structure:
       result = JSON.parse(content);
     } catch {
       result = { raw: content };
+    }
+
+    if (action === 'suggest_projects' && Array.isArray(result?.projects)) {
+      result.projects = refineProjects(result.projects, ownedNames);
     }
 
     return respond(result);

@@ -48,7 +48,18 @@ const ProjectSuggestions = ({
     }
   }, []);
 
-  const fetchProjects = async () => {
+  const fetchProjects = async (fresh = false) => {
+    // Same parts, same level and language: show the saved answer at once instead of waiting for the AI.
+    const cacheKey = `searchall.suggestions.${language}.${englishLevel}.${level ?? "none"}.${components.map((c) => `${c.name}x${c.quantity}`).sort().join("|")}`;
+    if (!fresh) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (Array.isArray(saved) && saved.length > 0) {
+          setProjects(orderByDifficulty<Project>(saved, level));
+          return;
+        }
+      } catch { /* no saved answer: ask the AI */ }
+    }
     setIsLoading(true);
     try {
       const { data, error } = await invokeFunction("analyze-components", {
@@ -58,6 +69,7 @@ const ProjectSuggestions = ({
           language,
           englishLevel,
           skillLevel: level ?? undefined,
+          avoid: fresh ? projects.map((p) => p.name) : undefined,
         }
       });
 
@@ -66,6 +78,9 @@ const ProjectSuggestions = ({
       if (data.projects && data.projects.length > 0) {
         // Show the projects that suit this builder's level first
         setProjects(orderByDifficulty<Project>(data.projects, level));
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data.projects));
+        } catch { /* storage full or blocked: skip saving */ }
         toast({
           title: "Projects Found!",
           description: `${data.projects.length} projects you can build.`
@@ -149,6 +164,9 @@ const ProjectSuggestions = ({
                   ))}
                 </div>
                 <div className="mt-3 pt-3 border-t border-border">
+                  {(project.missingParts || []).length > 0 && (
+                    <p className="mb-1 text-xs text-muted-foreground">Also needs: {(project.missingParts || []).join(", ")}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                      Uses: {(project.componentsUsed || []).slice(0, 3).join(", ") || "Your scanned parts"}
                      {(project.componentsUsed || []).length > 3 && ` +${project.componentsUsed.length - 3} more`}
@@ -173,7 +191,7 @@ const ProjectSuggestions = ({
 
       {!isLoading && projects.length > 0 && (
         <div className="text-center">
-          <Button variant="outline" onClick={fetchProjects} className="gap-2">
+          <Button variant="outline" onClick={() => fetchProjects(true)} className="gap-2">
             <Sparkles className="w-4 h-4" />
             Get Different Ideas
           </Button>

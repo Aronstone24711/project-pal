@@ -12,6 +12,7 @@ export interface Project {
   description: string;
   estimatedTime: string;
   componentsUsed: string[];
+  missingParts?: string[];
   tags: string[];
   image?: string;
 }
