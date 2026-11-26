@@ -8,50 +8,9 @@ import { useToast } from "@/hooks/use-toast";
 import { invokeFunction } from "@/lib/invokeFunction";
 import { Component } from "@/types/arduino";
 
-export const MAX_PHOTOS = 10;
-const MAX_EDGE = 1280;
-const CONCURRENCY = 3;
+import { MAX_PHOTOS, compressImage, mergeComponents, identifyPhotos } from "@/lib/photoParts";
 
 interface Photo { id: string; dataUrl: string }
-
-/** Shrinks a picture so each one stays far below the server's size limit. */
-const compressImage = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      const ctx = c.getContext("2d");
-      if (!ctx) { URL.revokeObjectURL(url); reject(new Error("canvas")); return; }
-      ctx.drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
-    img.src = url;
-  });
-
-const keyOf = (n: string) => n.trim().toLowerCase();
-
-/** Same part seen in several photos is counted once (highest quantity wins). */
-const mergeComponents = (lists: Component[][]): Component[] => {
-  const map = new Map<string, Component>();
-  for (const list of lists) {
-    for (const c of list) {
-      if (!c?.name) continue;
-      const k = keyOf(c.name);
-      const qty = Math.max(1, Number(c.quantity) || 1);
-      const prev = map.get(k);
-      if (!prev) map.set(k, { ...c, quantity: qty });
-      else if (qty > prev.quantity) prev.quantity = qty;
-    }
-  }
-  return [...map.values()];
-};
 
 interface CameraScannerProps {
   onComponentsIdentified: (components: Component[]) => void;
@@ -172,29 +131,11 @@ const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps)
     if (photos.length === 0) return;
     setIsAnalyzing(true);
     setProgress(0);
-    const results: (Component[] | null)[] = new Array(photos.length).fill(null);
-    let next = 0;
-    let done = 0;
     let lastError = "";
-    const worker = async () => {
-      while (next < photos.length) {
-        const i = next++;
-        try {
-          const { data, error } = await invokeFunction<{ components?: Component[] }>("analyze-components", {
-            body: { imageBase64: photos[i].dataUrl, action: "identify" }
-          });
-          if (error) throw error;
-          results[i] = Array.isArray(data?.components) ? data.components : [];
-        } catch (e: unknown) {
-          lastError = (e instanceof Error ? e.message : "") || lastError;
-        } finally {
-          done++;
-          setProgress(done);
-        }
-      }
-    };
+    let results: (Component[] | null)[] = [];
     try {
-      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, photos.length) }, worker));
+      const out = await identifyPhotos(photos.map(p => p.dataUrl), setProgress);
+      results = out.results; lastError = out.lastError;
       const succeeded = results.filter((r): r is Component[] => r !== null);
       const failed = photos.length - succeeded.length;
       if (succeeded.length === 0) {

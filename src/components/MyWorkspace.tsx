@@ -25,6 +25,7 @@ import {
   Check,
   ShieldAlert,
   RefreshCw,
+  X,
 } from "lucide-react";
 import { useCustomProjects, CustomProject } from "@/hooks/useCustomProjects";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -32,6 +33,7 @@ import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useToast } from "@/hooks/use-toast";
 import { invokeFunction } from "@/lib/invokeFunction";
+import { MAX_PHOTOS, compressImage, mergeComponents, identifyPhotos } from "@/lib/photoParts";
 import SafetyNotice from "@/components/SafetyNotice";
 
 interface MyWorkspaceProps {
@@ -50,36 +52,53 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
   const [device, setDevice] = useState("");
   const [components, setComponents] = useState("");
   const [idea, setIdea] = useState("");
-  const [image, setImage] = useState<string | null>(null);
+  const [images, setImages] = useState<string[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [openProject, setOpenProject] = useState<CustomProject | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const pickImage = (file: File | undefined) => {
-    if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      toast({ title: "Image too large", description: "Please pick an image under 4MB.", variant: "destructive" });
-      return;
+  const pickImages = async (list: FileList | null) => {
+    const files = Array.from(list ?? []).filter((f) => f.type.startsWith("image/"));
+    if (fileRef.current) fileRef.current.value = "";
+    if (files.length === 0) return;
+    const room = MAX_PHOTOS - images.length;
+    if (files.length > room) {
+      toast({
+        title: `Up to ${MAX_PHOTOS} pictures`,
+        description: room > 0 ? `Only the first ${room} were added.` : "Remove a picture to add another.",
+        variant: "destructive",
+      });
     }
-    const reader = new FileReader();
-    reader.onload = () => setImage(typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(file);
+    const res = await Promise.allSettled(files.slice(0, Math.max(0, room)).map(compressImage));
+    const ok = res.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    if (ok.length < res.length) {
+      toast({ title: "Some pictures could not be read", description: "Try JPG or PNG.", variant: "destructive" });
+    }
+    setImages((prev) => [...prev, ...ok].slice(0, MAX_PHOTOS));
   };
 
-  const generatePlan = async (project: CustomProject, ideaText: string, ideaImage?: string | null) => {
+  const generatePlan = async (project: CustomProject, ideaText: string, ideaImages?: string[]) => {
     setBusyId(project.id);
     try {
+      const pics = ideaImages ?? (project.image ? [project.image] : []);
+      let ownParts = project.components;
+      if (pics.length > 0) {
+        // Every picture is scanned for parts; the list is added to "parts you have".
+        const { results } = await identifyPhotos(pics);
+        const found = mergeComponents(results.filter((r): r is NonNullable<typeof r> => r !== null)).map((c) => c.name);
+        if (found.length) ownParts = [project.components, ...found].filter(Boolean).join(", ");
+      }
       const { data, error } = await invokeFunction("analyze-components", {
         body: {
           action: "custom_project",
           idea: ideaText,
           device: project.device,
-          ownComponents: project.components,
+          ownComponents: ownParts,
           language,
           englishLevel,
           skillLevel: skillLevel ?? undefined,
-          imageBase64: ideaImage ?? project.image ?? undefined,
+          imageBase64: pics[0],
         },
       });
       if (error) throw error;
@@ -139,19 +158,19 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
       components: components.trim(),
       plan: null,
       blocked: null,
-      image: online ? null : image,
+      image: online ? null : images[0] ?? null,
     });
     const ideaText = idea.trim() || name.trim();
-    const ideaImage = image;
+    const ideaImages = images;
     setName("");
     setDevice("");
     setComponents("");
     setIdea("");
-    setImage(null);
+    setImages([]);
     setCreating(false);
 
     if (online && ideaText) {
-      await generatePlan(created, ideaText, ideaImage);
+      await generatePlan(created, ideaText, ideaImages);
     } else if (!online) {
       toast({
         title: "Saved offline",
@@ -222,18 +241,32 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
             ref={fileRef}
             type="file"
             accept="image/*"
+            multiple
+            aria-label={`Upload up to ${MAX_PHOTOS} pictures`}
             className="hidden"
-            onChange={(e) => pickImage(e.target.files?.[0])}
+            onChange={(e) => pickImages(e.target.files)}
           />
-          <Button type="button" variant="outline" className="gap-2" onClick={() => fileRef.current?.click()}>
-            <ImagePlus className="w-4 h-4" /> {image ? "Change picture" : "Upload a sketch or photo"}
+          <Button type="button" variant="outline" className="gap-2" disabled={images.length >= MAX_PHOTOS} onClick={() => fileRef.current?.click()}>
+            <ImagePlus className="w-4 h-4" /> {images.length ? "Add more pictures" : "Upload sketches or photos"}
           </Button>
-          {image && (
-            <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-              <img src={image} alt="Your uploaded idea sketch" className="h-10 w-10 rounded object-cover border border-border" />
-              attached
-            </span>
+          {images.length > 0 && (
+            <span className="text-xs text-muted-foreground" aria-live="polite">{images.length} / {MAX_PHOTOS} pictures</span>
           )}
+          <ul className="flex flex-wrap gap-2 w-full order-last">
+            {images.map((src, i) => (
+              <li key={i} className="relative">
+                <img src={src} alt={`Idea picture ${i + 1}`} className="h-14 w-14 rounded object-cover border border-border" />
+                <button
+                  type="button"
+                  aria-label={`Remove picture ${i + 1}`}
+                  onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))}
+                  className="absolute -top-1.5 -right-1.5 rounded-full bg-background border border-border p-0.5 hover:text-destructive"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
           <Button type="submit" className="gap-2 ml-auto" disabled={creating || (!idea.trim() && !name.trim())} aria-describedby="workspace-hint">
             <Sparkles className="w-4 h-4" /> {online ? "Create my project" : "Save offline"}
           </Button>
