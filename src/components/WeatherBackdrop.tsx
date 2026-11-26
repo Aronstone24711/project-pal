@@ -1,4 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
+import { WEATHER_TINT } from "@/lib/weatherTint";
 
 /**
  * Full-screen translucent backdrop that re-tints with the live weather theme.
@@ -19,7 +20,7 @@ const WeatherBackdrop = () => {
         }}
       />
       <div className="absolute inset-0 grid-backdrop opacity-80" />
-      {weatherData && (theme === "rainy" || theme === "cold") && (
+      {WEATHER_TINT && weatherData && (theme === "rainy" || theme === "cold") && (
         <div
           className="absolute inset-0 opacity-[0.07]"
           style={{

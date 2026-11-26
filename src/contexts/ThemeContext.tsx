@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { invokeFunction } from '@/lib/invokeFunction';
+import { WEATHER_TINT } from '@/lib/weatherTint';
 
 export type WeatherTheme = 'sunny' | 'cloudy' | 'rainy' | 'cold' | 'morning' | 'evening' | 'night';
 
@@ -126,7 +127,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.classList.remove('theme-sunny', 'theme-cloudy', 'theme-rainy', 'theme-cold', 'theme-morning', 'theme-evening', 'theme-night');
     
     // Only tint once we actually have weather; otherwise keep the base terminal palette
-    if (weatherData) {
+    if (WEATHER_TINT && weatherData) {
       root.classList.add(`theme-${theme}`);
     }
 
