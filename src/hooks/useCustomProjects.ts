@@ -14,6 +14,8 @@ export interface CustomProject {
   blocked?: { reason: string; saferAlternative?: string } | null;
   /** Idea photo kept locally so the plan can still be built after reconnecting. */
   image?: string | null;
+  /** Up to 10 idea pictures, kept until the plan is built so a retry still has them. */
+  images?: string[];
 }
 
 const STORAGE_KEY = "searchall.customProjects";
@@ -36,7 +38,15 @@ const commit = (next: CustomProject[]) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
-    /* ignore quota errors */
+    // Pictures are big. If storage is full, keep the projects and drop only the pictures.
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(next.map((p) => ({ ...p, image: null, images: undefined })))
+      );
+    } catch {
+      /* storage unavailable: the app still works for this visit */
+    }
   }
   listeners.forEach((listener) => listener(next));
 };

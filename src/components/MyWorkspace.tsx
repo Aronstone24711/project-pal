@@ -33,7 +33,7 @@ import { useSkillLevel } from "@/hooks/useSkillLevel";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { useToast } from "@/hooks/use-toast";
 import { invokeFunction } from "@/lib/invokeFunction";
-import { MAX_PHOTOS, compressImage, mergeComponents, identifyPhotos } from "@/lib/photoParts";
+import { MAX_PHOTOS, compressImage } from "@/lib/photoParts";
 import SafetyNotice from "@/components/SafetyNotice";
 
 interface MyWorkspaceProps {
@@ -41,12 +41,16 @@ interface MyWorkspaceProps {
   englishLevel?: string;
 }
 
+const PICTURES_ONLY_IDEA = "Build a project from the parts and sketches in my pictures.";
+
 const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProps) => {
   const { projects, addProject, updateProject, removeProject } = useCustomProjects();
   const online = useOnlineStatus();
   const { level: skillLevel } = useSkillLevel();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  // Stops the same idea being sent twice (form submit and the offline queue can both fire).
+  const inFlight = useRef<Set<string>>(new Set());
 
   const [name, setName] = useState("");
   const [device, setDevice] = useState("");
@@ -79,26 +83,23 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
   };
 
   const generatePlan = async (project: CustomProject, ideaText: string, ideaImages?: string[]) => {
+    if (inFlight.current.has(project.id)) return;
+    inFlight.current.add(project.id);
     setBusyId(project.id);
     try {
-      const pics = ideaImages ?? (project.image ? [project.image] : []);
-      let ownParts = project.components;
-      if (pics.length > 0) {
-        // Every picture is scanned for parts; the list is added to "parts you have".
-        const { results } = await identifyPhotos(pics);
-        const found = mergeComponents(results.filter((r): r is NonNullable<typeof r> => r !== null)).map((c) => c.name);
-        if (found.length) ownParts = [project.components, ...found].filter(Boolean).join(", ");
-      }
+      const pics = ideaImages ?? project.images ?? (project.image ? [project.image] : []);
       const { data, error } = await invokeFunction("analyze-components", {
         body: {
           action: "custom_project",
           idea: ideaText,
           device: project.device,
-          ownComponents: ownParts,
+          ownComponents: project.components,
           language,
           englishLevel,
           skillLevel: skillLevel ?? undefined,
+          // Older backends read only imageBase64; newer ones read all of `images`.
           imageBase64: pics[0],
+          images: pics.length ? pics : undefined,
         },
       });
       if (error) throw error;
@@ -106,6 +107,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
         updateProject(project.id, {
           plan: null,
           image: null,
+          images: [],
           blocked: { reason: data.reason || "This idea can't be built safely.", saferAlternative: data.saferAlternative },
         });
         toast({
@@ -120,6 +122,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
         plan: data,
         blocked: null,
         image: null,
+        images: [],
         name: data.project.name || project.name,
       });
       toast({ title: "Build plan ready", description: "Saved to your workspace — it opens offline too." });
@@ -134,6 +137,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
         variant: "destructive",
       });
     } finally {
+      inFlight.current.delete(project.id);
       setBusyId(null);
     }
   };
@@ -147,20 +151,23 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
     generatePlan(project, project.description || project.name)
   );
 
+  const canCreate = !creating && (idea.trim() !== "" || name.trim() !== "" || images.length > 0);
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!idea.trim() && !name.trim()) return;
+    if (!canCreate) return;
     setCreating(true);
     const created = addProject({
-      name: name.trim() || idea.trim().slice(0, 48),
-      description: idea.trim(),
+      name: name.trim() || idea.trim().slice(0, 48) || "Project from my pictures",
+      description: idea.trim() || (images.length ? PICTURES_ONLY_IDEA : ""),
       device: device.trim(),
       components: components.trim(),
       plan: null,
       blocked: null,
-      image: online ? null : images[0] ?? null,
+      image: null,
+      images,
     });
-    const ideaText = idea.trim() || name.trim();
+    const ideaText = idea.trim() || name.trim() || PICTURES_ONLY_IDEA;
     const ideaImages = images;
     setName("");
     setDevice("");
@@ -180,9 +187,13 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
   };
 
   const copyCode = async (code: string) => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Could not copy", description: "Select the code and copy it by hand.", variant: "destructive" });
+    }
   };
 
   return (
@@ -213,6 +224,7 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
           <Label htmlFor="idea">Your idea</Label>
           <Textarea
             id="idea"
+            maxLength={4000}
             rows={3}
             value={idea}
             onChange={(e) => setIdea(e.target.value)}
@@ -224,15 +236,15 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor="wp-name">Project name (optional)</Label>
-            <Input id="wp-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Auto night lamp" className="bg-background/50" />
+            <Input id="wp-name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Auto night lamp" className="bg-background/50" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="wp-device">Board / device</Label>
-            <Input id="wp-device" value={device} onChange={(e) => setDevice(e.target.value)} placeholder="Arduino Uno" className="bg-background/50" />
+            <Input id="wp-device" maxLength={120} value={device} onChange={(e) => setDevice(e.target.value)} placeholder="Arduino Uno" className="bg-background/50" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="wp-components">Parts you have</Label>
-            <Input id="wp-components" value={components} onChange={(e) => setComponents(e.target.value)} placeholder="LDR, LED, resistors" className="bg-background/50" />
+            <Input id="wp-components" maxLength={2000} value={components} onChange={(e) => setComponents(e.target.value)} placeholder="LDR, LED, resistors" className="bg-background/50" />
           </div>
         </div>
 
@@ -267,14 +279,14 @@ const MyWorkspace = ({ language = "en", englishLevel = "easy" }: MyWorkspaceProp
               </li>
             ))}
           </ul>
-          <Button type="submit" className="gap-2 ml-auto" disabled={creating || (!idea.trim() && !name.trim())} aria-describedby="workspace-hint">
+          <Button type="submit" className="gap-2 ml-auto" disabled={!canCreate} aria-describedby="workspace-hint">
             <Sparkles className="w-4 h-4" /> {online ? "Create my project" : "Save offline"}
           </Button>
         </div>
 
-        {!creating && !idea.trim() && !name.trim() && (
+        {!canCreate && !creating && (
           <p id="workspace-hint" className="text-sm text-muted-foreground">
-            Write your idea or give it a name, and this button will turn on.
+            Write your idea, give it a name or add a picture, and this button will turn on.
           </p>
         )}
 

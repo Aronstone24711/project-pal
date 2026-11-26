@@ -50,6 +50,25 @@ const validateImage = (value: unknown) => {
   return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$/.test(value) ? value : null;
 };
 
+const MAX_IMAGES = 10;
+const MAX_TOTAL_IMAGE_CHARS = 9_000_000;
+
+/** Optional list of up to 10 pictures (custom_project). Returns null when anything is invalid. */
+const validateImages = (value: unknown): string[] | null => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > MAX_IMAGES) return null;
+  const out: string[] = [];
+  let total = 0;
+  for (const item of value) {
+    const ok = validateImage(item);
+    if (!ok) return null;
+    total += ok.length;
+    if (total > MAX_TOTAL_IMAGE_CHARS) return null;
+    out.push(ok);
+  }
+  return out;
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -64,6 +83,9 @@ serve(async (req) => {
 
     const imageBase64 = validateImage(body.imageBase64);
     if (body.imageBase64 !== undefined && !imageBase64) return invalid('The image must be a supported image under 6MB.');
+
+    const imageList = validateImages(body.images);
+    if (!imageList) return invalid(`Send up to ${MAX_IMAGES} supported images, under 9MB in total.`);
 
     const language = safeLanguage(body.language);
     const englishLevel = ['easy', 'medium', 'hard'].includes(body.englishLevel) ? body.englishLevel : 'medium';
@@ -438,7 +460,8 @@ Return JSON with this exact structure:
       const ownComponents = safeString(body.ownComponents, 2_000) ?? '';
       const lang = safeLanguage(body.language);
       const level = ['easy', 'medium', 'hard'].includes(body.englishLevel) ? body.englishLevel : 'easy';
-      const ideaImage = imageBase64;
+      // Every picture the person attached (max 10), without repeats.
+      const ideaImages = [...new Set([...(imageBase64 ? [imageBase64] : []), ...imageList])].slice(0, MAX_IMAGES);
       if (!idea) return invalid('A project idea is required.');
       const safety = checkSafety(`${idea}\n${device}\n${ownComponents}`);
       if (safety.blocked) return respond(refusalPayload(safety), 422);
@@ -463,8 +486,9 @@ Parts I already have: ${ownComponents || 'not listed - assume common beginner pa
 Turn my idea into a complete, correct build plan I can actually finish.`
         }
       ];
-      if (ideaImage) {
-        userContent.push({ type: "image_url", image_url: { url: ideaImage } });
+      if (ideaImages.length > 0) {
+        userContent[0].text += `\n\nI attached ${ideaImages.length} picture${ideaImages.length > 1 ? 's' : ''} (sketches or photos of my parts). Look at all of them: use the parts you can see and follow any sketch.`;
+        for (const url of ideaImages) userContent.push({ type: "image_url", image_url: { url } });
       }
 
       messages = [
