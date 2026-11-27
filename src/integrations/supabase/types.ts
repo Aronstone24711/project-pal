@@ -35,48 +35,8 @@ export type Database = {
         }
         Relationships: []
       }
-      blog_posts: {
-        Row: {
-          author_id: string
-          author_name: string
-          body: string
-          created_at: string
-          id: string
-          published_at: string | null
-          status: string
-          tags: string[]
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          author_id: string
-          author_name: string
-          body: string
-          created_at?: string
-          id?: string
-          published_at?: string | null
-          status?: string
-          tags?: string[]
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          author_id?: string
-          author_name?: string
-          body?: string
-          created_at?: string
-          id?: string
-          published_at?: string | null
-          status?: string
-          tags?: string[]
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
-          bio: string | null
           created_at: string
           display_name: string | null
           id: string
@@ -86,7 +46,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          bio?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -96,7 +55,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          bio?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
