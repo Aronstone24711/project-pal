@@ -1,6 +1,5 @@
-- [ ] Reduce initial home-page work without changing the user flow
-- [ ] Add bounded, offline-aware request handling for weather, AI, and assistant actions
-- [ ] Harden edge-function input validation and safe response handling
+- [ ] Reconcile the app overview and user-facing claims with the latest GitHub source
+- [ ] Resolve the blog schema type mismatch without editing generated types or backend files
 - [x] Verify build and live preview behavior
 - [x] Add pictured project examples and start actions
 - [x] Add beginner and expert electronics lessons
