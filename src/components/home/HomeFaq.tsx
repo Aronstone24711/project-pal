@@ -8,11 +8,11 @@ import {
 const faqs = [
   {
     q: "Do I need to sign in?",
-    a: "No. You can use everything as a guest. Signing in only adds syncing across your devices.",
+    a: "No sign-in is needed for lessons or personal project tools. Sign in to publish posts and manage drafts in the Community Blog. Lesson progress can sync to your account when you are online; personal workspace projects and Build Journal entries stay in this browser.",
   },
   {
     q: "Does it really work without internet?",
-    a: "Yes. The app installs to your device, and saved build plans, boards and your own project ideas open offline. New ideas queue up and generate automatically when you are back online.",
+    a: "Yes. Bundled lessons, board notes, saved plans, personal workspace ideas and Build Journal entries are available offline. Photo recognition, new AI plans, Pal, live weather and the Community Blog need internet. An own-idea request can wait and retry when you reconnect.",
   },
   {
     q: "Which boards are supported?",
@@ -20,7 +20,11 @@ const faqs = [
   },
   {
     q: "Can I bring my own idea?",
-    a: "Yes. Describe it in a sentence or upload a photo of a sketch and you get a personalised plan with parts, wiring, steps and code in your workspace.",
+    a: "Yes. Describe an idea, list parts, or upload up to 10 photos; an idea made only from pictures is also accepted. Plan generation needs internet, and the saved idea stays in your personal workspace.",
+  },
+  {
+    q: "Can I add pictures to a public post?",
+    a: "The Community Blog currently supports text posts only. The separate Build Journal lets you save photos and descriptions on this device, but those entries are not public.",
   },
 ];
 

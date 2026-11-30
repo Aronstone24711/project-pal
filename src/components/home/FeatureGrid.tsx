@@ -3,33 +3,33 @@ import { WifiOff, Languages, Baby, MessageSquareCode, ShieldCheck, CloudSun } fr
 const features = [
   {
     icon: WifiOff,
-    title: "Works offline",
-    body: "Saved plans, boards and your own ideas open with no network. Anything you create offline builds itself the moment you reconnect.",
+    title: "Offline where it counts",
+    body: "Lessons, board notes, saved plans, workspace ideas and your personal Build Journal stay available offline. AI, live weather and community features need internet.",
   },
   {
     icon: MessageSquareCode,
-    title: "Ask Pal any time",
-    body: "A hardware mentor sits in the corner of every screen with wiring help, code fixes and plain-language explanations.",
+    title: "Ask Pal during a build",
+    body: "Use the online assistant for wiring and code questions in the main build flow. AI answers can be wrong, so verify them before wiring.",
   },
   {
     icon: Languages,
-    title: "120+ languages",
-    body: "Read every instruction in your own language while pin names and code stay in standard English.",
+    title: "120 language options",
+    body: "Choose a language for AI-generated explanations. Most interface labels, technical pin names and code remain in English.",
   },
   {
     icon: Baby,
-    title: "Matches your level",
-    body: "Easy, medium or advanced wording — younger builders always get the simplest explanation automatically.",
+    title: "Adjust the wording",
+    body: "Choose easy, medium or hard wording. The app simplifies guidance for children under 12.",
   },
   {
     icon: ShieldCheck,
     title: "Safety checks built in",
-    body: "Unsafe or inappropriate ideas are declined with a safer alternative suggested instead.",
+    body: "Requests pass server-side safety checks; some unsafe ideas are refused with a safer alternative. Always check voltage, current and wiring before use.",
   },
   {
     icon: CloudSun,
-    title: "Weather-matched colors",
-    body: "The interface re-tints itself to the sky outside your window — sunny, rainy, hazy or late night.",
+    title: "Weather-aware background",
+    body: "When weather data is available, the animated background reflects local conditions and time of day. Buttons and interface surfaces keep their normal colors.",
   },
 ];
 

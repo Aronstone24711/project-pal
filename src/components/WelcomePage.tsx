@@ -194,7 +194,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
             Ready to build something?
           </h2>
           <p className="mt-3 text-base text-muted-foreground max-w-xl mx-auto">
-            Scanning takes a few seconds. Everything you create stays on this device, even when you are offline.
+            Lessons, board notes, saved plans, your own ideas and Build Journal entries remain available offline. AI scans and new plans, live weather, and community features need internet.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <Button size="lg" onClick={onContinue} className="gap-2">

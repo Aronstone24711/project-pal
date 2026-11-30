@@ -1,4 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 /** Limits. The database enforces the same numbers, so these only give friendly messages first. */
 export const LIMITS = { title: [3, 120], body: [1, 20000], name: [1, 40], bio: [0, 300], tags: 5, tagLength: 24 } as const;
@@ -25,6 +27,52 @@ export interface Profile {
   display_name: string | null;
   bio: string | null;
 }
+
+// The generated project database types predate the blog migration. Keep this
+// schema extension local instead of editing the generated integration file.
+type GeneratedProfileTable = Database["public"]["Tables"]["profiles"];
+type ProfileTableWithBio = Omit<GeneratedProfileTable, "Row" | "Insert" | "Update"> & {
+  Row: GeneratedProfileTable["Row"] & { bio: string | null };
+  Insert: GeneratedProfileTable["Insert"] & { bio?: string | null };
+  Update: GeneratedProfileTable["Update"] & { bio?: string | null };
+};
+
+type BlogPostTable = {
+  Row: PublicPost & { author_id: string };
+  Insert: {
+    id?: string;
+    author_id: string;
+    author_name: string;
+    title: string;
+    body: string;
+    tags: string[];
+    status: PostStatus;
+    published_at?: string | null;
+    created_at?: string;
+    updated_at?: string;
+  };
+  Update: {
+    author_name?: string;
+    title?: string;
+    body?: string;
+    tags?: string[];
+    status?: PostStatus;
+    published_at?: string | null;
+    updated_at?: string;
+  };
+  Relationships: [];
+};
+
+type BlogDatabase = Omit<Database, "public"> & {
+  public: Omit<Database["public"], "Tables"> & {
+    Tables: Omit<Database["public"]["Tables"], "profiles"> & {
+      profiles: ProfileTableWithBio;
+      blog_posts: BlogPostTable;
+    };
+  };
+};
+
+const blogSupabase = supabase as unknown as SupabaseClient<BlogDatabase>;
 
 /** A friendly sentence for any failure, so screens never show raw database text. */
 export const friendlyError = (error: unknown): string => {
@@ -70,7 +118,7 @@ export interface FeedQuery {
 }
 
 export const fetchFeed = async ({ tag, search, before }: FeedQuery) => {
-  let query = supabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("status", "published").order("published_at", { ascending: false }).limit(PAGE_SIZE + 1);
+  let query = blogSupabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("status", "published").order("published_at", { ascending: false }).limit(PAGE_SIZE + 1);
   if (tag) query = query.contains("tags", [tag]);
   const term = search?.trim();
   if (term) query = query.ilike("title", `%${likeEscape(term.slice(0, 80))}%`);
@@ -82,26 +130,26 @@ export const fetchFeed = async ({ tag, search, before }: FeedQuery) => {
 };
 
 export const fetchPublicPost = async (id: string) => {
-  const { data, error } = await supabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("id", id).maybeSingle();
+  const { data, error } = await blogSupabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("id", id).maybeSingle();
   if (error) throw error;
   return (data as PublicPost | null) ?? null;
 };
 
 /** True when the signed-in person wrote this post. Only the author can ever get a row back. */
 export const isMyPost = async (id: string, userId: string): Promise<boolean> => {
-  const { data } = await supabase.from("blog_posts").select("id").eq("id", id).eq("author_id", userId).maybeSingle();
+  const { data } = await blogSupabase.from("blog_posts").select("id").eq("id", id).eq("author_id", userId).maybeSingle();
   return Boolean(data);
 };
 
 /** Everything the signed-in person wrote, drafts included. Nobody else can read these rows. */
 export const fetchMyPosts = async (userId: string) => {
-  const { data, error } = await supabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("author_id", userId).order("updated_at", { ascending: false });
+  const { data, error } = await blogSupabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("author_id", userId).order("updated_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as PublicPost[];
 };
 
 export const fetchMyPost = async (id: string, userId: string) => {
-  const { data, error } = await supabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("id", id).eq("author_id", userId).maybeSingle();
+  const { data, error } = await blogSupabase.from("blog_posts").select(PUBLIC_COLUMNS).eq("id", id).eq("author_id", userId).maybeSingle();
   if (error) throw error;
   return (data as PublicPost | null) ?? null;
 };
@@ -119,21 +167,21 @@ export const savePost = async (userId: string, input: PostInput, existing?: Publ
   const publishedAt = input.status === "published" ? existing?.published_at ?? new Date().toISOString() : null;
   const fields = { title: input.title.trim(), body: input.body.trim(), tags: input.tags, author_name: input.authorName.trim(), status: input.status, published_at: publishedAt };
   const request = existing
-    ? supabase.from("blog_posts").update(fields).eq("id", existing.id).eq("author_id", userId)
-    : supabase.from("blog_posts").insert({ ...fields, author_id: userId });
+    ? blogSupabase.from("blog_posts").update(fields).eq("id", existing.id).eq("author_id", userId)
+    : blogSupabase.from("blog_posts").insert({ ...fields, author_id: userId });
   const { data, error } = await request.select(PUBLIC_COLUMNS).single();
   if (error) throw error;
   return data as PublicPost;
 };
 
 export const deletePost = async (id: string, userId: string) => {
-  const { error } = await supabase.from("blog_posts").delete().eq("id", id).eq("author_id", userId);
+  const { error } = await blogSupabase.from("blog_posts").delete().eq("id", id).eq("author_id", userId);
   if (error) throw error;
 };
 
 /** The private profile. Row-level security means only its owner can ever read it. */
 export const fetchProfile = async (userId: string): Promise<Profile> => {
-  const { data, error } = await supabase.from("profiles").select("display_name, bio").eq("user_id", userId).maybeSingle();
+  const { data, error } = await blogSupabase.from("profiles").select("display_name, bio").eq("user_id", userId).maybeSingle();
   if (error) throw error;
   return { display_name: data?.display_name ?? null, bio: data?.bio ?? null };
 };
@@ -141,12 +189,12 @@ export const fetchProfile = async (userId: string): Promise<Profile> => {
 /** Saves the profile, and keeps the name on the person's own posts in step with it. */
 export const saveProfile = async (userId: string, profile: { displayName: string; bio: string }) => {
   const values = { display_name: profile.displayName.trim(), bio: profile.bio.trim() || null };
-  const updated = await supabase.from("profiles").update(values).eq("user_id", userId).select("user_id");
+  const updated = await blogSupabase.from("profiles").update(values).eq("user_id", userId).select("user_id");
   if (updated.error) throw updated.error;
   if (!updated.data || updated.data.length === 0) {
-    const inserted = await supabase.from("profiles").insert({ user_id: userId, ...values });
+    const inserted = await blogSupabase.from("profiles").insert({ user_id: userId, ...values });
     if (inserted.error) throw inserted.error;
   }
-  const renamed = await supabase.from("blog_posts").update({ author_name: values.display_name }).eq("author_id", userId);
+  const renamed = await blogSupabase.from("blog_posts").update({ author_name: values.display_name }).eq("author_id", userId);
   if (renamed.error) throw renamed.error;
 };

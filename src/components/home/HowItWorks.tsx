@@ -3,23 +3,23 @@ import { ScanLine, Lightbulb, CircuitBoard, Wrench } from "lucide-react";
 const steps = [
   {
     icon: ScanLine,
-    title: "Scan what you own",
-    body: "Point the camera at your parts drawer, a sketch or household objects. Everything is identified for you.",
+    title: "Show or list your parts",
+    body: "Use the camera, upload up to 10 photos, or type parts yourself. Photo recognition needs internet and can miss items, so check the results.",
   },
   {
     icon: Lightbulb,
-    title: "Pick a project",
-    body: "Get buildable ideas matched to the exact parts and board you have — nothing you cannot finish today.",
+    title: "Choose a project",
+    body: "Browse starter builds or request AI suggestions based on your listed parts and board. Suggestions may need adjustment before you build.",
   },
   {
     icon: CircuitBoard,
-    title: "Wire it up",
-    body: "Pin-accurate connection lists, optional breadboard view and code that compiles on the first try.",
+    title: "Follow the build guide",
+    body: "Use connection steps, code, and the optional breadboard view. Confirm the official pinout and ratings, then test the code before powering the circuit.",
   },
   {
     icon: Wrench,
     title: "Debug with help",
-    body: "Paste an error or describe the symptom and the assistant walks you through the fix, step by step.",
+    body: "When online, describe a symptom or paste an error for AI troubleshooting suggestions. Check each change against your board and wiring.",
   },
 ];
 
