@@ -8,6 +8,7 @@ const SW_URL = "/sw.js";
 const isRefusedContext = () => {
   if (!import.meta.env.PROD) return true;
   if (typeof window === "undefined") return true;
+  if (window.location.protocol === "file:") return true; // the single-file copy opened from disk
   if (window.self !== window.top) return true;
 
   const { hostname, search } = window.location;
@@ -21,7 +22,7 @@ const isRefusedContext = () => {
 
 const unregisterAppWorkers = async () => {
   if (!("serviceWorker" in navigator)) return;
-  const registrations = await navigator.serviceWorker.getRegistrations();
+  const registrations = await navigator.serviceWorker.getRegistrations().catch(() => []);
   await Promise.allSettled(
     registrations
       .filter((registration) => {

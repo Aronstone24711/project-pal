@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import OnlineNow from "@/components/OnlineNow";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import WelcomePage from "@/components/WelcomePage";
 import AgeSelector from "@/components/AgeSelector";
@@ -15,7 +16,7 @@ import { useSkillLevel } from "@/hooks/useSkillLevel";
 import searchAllLogo from "@/assets/searchall-logo.webp";
 import { Component, Project } from "@/types/arduino";
 import { toProjectFlow, type StarterProject } from "@/data/starterProjects";
-import { Loader2 } from "lucide-react";
+import { Loader2, Users } from "lucide-react";
 
 // Heavy, step-specific screens load only when the user reaches them.
 const LanguageSelector = lazy(() => import("@/components/LanguageSelector"));
@@ -162,12 +163,15 @@ const Index = () => {
   };
 
   const handleLearnClick = () => {
-    const scroll = () => document.getElementById("learn")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const open = () => {
+      window.dispatchEvent(new CustomEvent("searchall:goto", { detail: "learn" }));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     if (state === "welcome") {
-      scroll();
+      open();
     } else {
       setState("welcome");
-      setTimeout(scroll, 150);
+      setTimeout(open, 150);
     }
   };
 
@@ -250,7 +254,14 @@ const Index = () => {
               </div>
             </div>
             
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <OnlineNow />
+              <Link
+                to="/community"
+                className="hidden sm:inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors"
+              >
+                <Users className="h-4 w-4" aria-hidden="true" /> Community
+              </Link>
               {weatherData && <WeatherDisplay />}
               {state !== "welcome" && state !== "location" && state !== "language" && language && (
                 <button

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap } from "lucide-react";
+import { Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap, Users } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyWorkspace from "@/components/MyWorkspace";
 import AddBoardDialog from "@/components/AddBoardDialog";
 import HowItWorks from "@/components/home/HowItWorks";
-import SectionNav from "@/components/home/SectionNav";
 import FeatureGrid from "@/components/home/FeatureGrid";
 import HomeFaq from "@/components/home/HomeFaq";
 import FeaturedProjects from "@/components/FeaturedProjects";
@@ -29,11 +30,42 @@ interface WelcomePageProps {
 
 const boards = ["Arduino", "ESP32", "Raspberry Pi", "STM32"];
 
+const TABS = [
+  { id: "start", label: "Start" },
+  { id: "learn", label: "Learn" },
+  { id: "build", label: "Build" },
+  { id: "ideas", label: "My ideas" },
+  { id: "about", label: "About" },
+] as const;
+type HomeTab = (typeof TABS)[number]["id"];
+const isHomeTab = (v: unknown): v is HomeTab => TABS.some((t) => t.id === v);
+const tabFromHash = (): HomeTab => {
+  const h = typeof window === "undefined" ? "" : window.location.hash.replace("#", "");
+  return isHomeTab(h) ? h : "start";
+};
+
 const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "easy", onAskPal, onStartProject }: WelcomePageProps) => {
   const { boards: customBoards, removeBoard } = useCustomBoards();
   const online = useOnlineStatus();
   const [addBoardOpen, setAddBoardOpen] = useState(false);
-  const goToLearn = () => document.getElementById("learn")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const [tab, setTab] = useState<HomeTab>(() => tabFromHash());
+  const openTab = (next: HomeTab) => {
+    setTab(next);
+    try { window.history.replaceState(null, "", next === "start" ? window.location.pathname + window.location.search : `#${next}`); } catch { /* ignore */ }
+  };
+  // Other parts of the app (header, menu) can ask the home page to open a tab.
+  useEffect(() => {
+    const onGoto = (e: Event) => {
+      const next = (e as CustomEvent<string>).detail;
+      if (isHomeTab(next)) openTab(next);
+    };
+    window.addEventListener("searchall:goto", onGoto);
+    return () => window.removeEventListener("searchall:goto", onGoto);
+  }, []);
+  const goToLearn = () => {
+    openTab("learn");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const { level, profile } = useSkillLevel();
   const actions: Record<HomeAction, { icon: typeof Wrench; title: string; text: string; cta: string; onClick: () => void }> = {
     learn: {
@@ -84,7 +116,28 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           and we will suggest what to build, show you how to wire it, and give you the code.
         </p>
 
-        <SkillLevelPicker className="mt-12" />
+      </section>
+
+      <Tabs value={tab} onValueChange={(v) => isHomeTab(v) && openTab(v)} className="mt-10">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3">
+          <TabsList aria-label="Sections" className="h-auto flex-wrap justify-start gap-1 glass p-1.5">
+            {TABS.map((t) => (
+              <TabsTrigger key={t.id} value={t.id} className="min-h-11 px-4 text-base">
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <Link
+            to="/community"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primary/50 px-4 text-base font-medium text-primary hover:bg-primary/10 transition-colors"
+          >
+            <Users className="h-4 w-4" aria-hidden="true" /> Community blog
+          </Link>
+        </div>
+
+      <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
+      <section className="max-w-5xl mx-auto">
+        <SkillLevelPicker className="mt-8" />
 
         <h2 className="mt-12 text-xl font-semibold">What would you like to do?</h2>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
@@ -165,28 +218,28 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           </li>
         </ul>
       </section>
+      </TabsContent>
 
-      <SectionNav />
+      <TabsContent value="learn" forceMount className="data-[state=inactive]:hidden">
+        <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
+      </TabsContent>
 
-      {/* Learn */}
-      <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
+      <TabsContent value="build" forceMount className="data-[state=inactive]:hidden">
+        <FeaturedProjects onStartProject={onStartProject} />
+        <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
+      </TabsContent>
 
-      {/* Build */}
-      <FeaturedProjects onStartProject={onStartProject} />
+      <TabsContent value="ideas" forceMount className="data-[state=inactive]:hidden">
+        <MyWorkspace language={language} englishLevel={englishLevel} />
+        <BuildJournal />
+      </TabsContent>
 
-      <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
-
-      {/* Make your own */}
-      <MyWorkspace language={language} englishLevel={englishLevel} />
-
-      <BuildJournal />
-
-      {/* About */}
-      <HowItWorks />
-
-      <FeatureGrid />
-
-      <HomeFaq />
+      <TabsContent value="about" forceMount className="data-[state=inactive]:hidden">
+        <HowItWorks />
+        <FeatureGrid />
+        <HomeFaq />
+      </TabsContent>
+      </Tabs>
 
       <section className="max-w-5xl mx-auto pt-20">
         <div className="rounded-lg glass-strong p-8 md:p-10 text-center">

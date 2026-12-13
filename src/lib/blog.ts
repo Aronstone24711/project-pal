@@ -1,6 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
 
 /** Limits. The database enforces the same numbers, so these only give friendly messages first. */
 export const LIMITS = { title: [3, 120], body: [1, 20000], name: [1, 40], bio: [0, 300], tags: 5, tagLength: 24 } as const;
@@ -28,51 +26,8 @@ export interface Profile {
   bio: string | null;
 }
 
-// The generated project database types predate the blog migration. Keep this
-// schema extension local instead of editing the generated integration file.
-type GeneratedProfileTable = Database["public"]["Tables"]["profiles"];
-type ProfileTableWithBio = Omit<GeneratedProfileTable, "Row" | "Insert" | "Update"> & {
-  Row: GeneratedProfileTable["Row"] & { bio: string | null };
-  Insert: GeneratedProfileTable["Insert"] & { bio?: string | null };
-  Update: GeneratedProfileTable["Update"] & { bio?: string | null };
-};
-
-type BlogPostTable = {
-  Row: PublicPost & { author_id: string };
-  Insert: {
-    id?: string;
-    author_id: string;
-    author_name: string;
-    title: string;
-    body: string;
-    tags: string[];
-    status: PostStatus;
-    published_at?: string | null;
-    created_at?: string;
-    updated_at?: string;
-  };
-  Update: {
-    author_name?: string;
-    title?: string;
-    body?: string;
-    tags?: string[];
-    status?: PostStatus;
-    published_at?: string | null;
-    updated_at?: string;
-  };
-  Relationships: [];
-};
-
-type BlogDatabase = Omit<Database, "public"> & {
-  public: Omit<Database["public"], "Tables"> & {
-    Tables: Omit<Database["public"]["Tables"], "profiles"> & {
-      profiles: ProfileTableWithBio;
-      blog_posts: BlogPostTable;
-    };
-  };
-};
-
-const blogSupabase = supabase as unknown as SupabaseClient<BlogDatabase>;
+// The generated types already include blog_posts and profiles.bio once the blog migration is applied.
+const blogSupabase = supabase;
 
 /** A friendly sentence for any failure, so screens never show raw database text. */
 export const friendlyError = (error: unknown): string => {
