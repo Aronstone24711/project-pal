@@ -4,7 +4,7 @@ import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Eye, EyeOff, ArrowLeft, Mail, Lock, User, Phone } from "lucide-react";
 import PhoneAuthForm from "@/components/PhoneAuthForm";
@@ -176,9 +176,9 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
               </Button>
               <span className="text-sm text-muted-foreground">Back to home</span>
             </div>
-            <CardTitle className="text-2xl text-center">
+            <h1 className="text-2xl font-semibold leading-none tracking-tight text-center">
               {mode === "login" ? "Welcome back" : "Create an account"}
-            </CardTitle>
+            </h1>
             <CardDescription className="text-center">
               {mode === "login" 
                 ? "Enter your credentials to access your account" 

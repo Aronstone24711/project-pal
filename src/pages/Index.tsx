@@ -76,8 +76,8 @@ const Index = () => {
   const [assistantLaunchRequest, setAssistantLaunchRequest] = useState<{ id: number; prompt: string; context: string } | null>(null);
 
   useDocumentHead(
-    "Search All | Scan Items & Discover Projects",
-    "Scan any items - electronics, paper, household objects - and get AI-powered project suggestions with step-by-step visual instructions."
+    "Search All | Learn electronics and build with the parts you have",
+    "Learn electronics with short lessons, or photograph the parts you already have and get project ideas, wiring and code. Works offline."
   );
 
   // Experts skip the location and language questions; intermediate builders skip only location.
