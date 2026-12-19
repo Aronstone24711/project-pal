@@ -21,6 +21,7 @@ export type Database = {
           lesson_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           id?: string
@@ -35,48 +36,8 @@ export type Database = {
         }
         Relationships: []
       }
-      blog_posts: {
-        Row: {
-          author_id: string
-          author_name: string
-          body: string
-          created_at: string
-          id: string
-          published_at: string | null
-          status: string
-          tags: string[]
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          author_id: string
-          author_name: string
-          body: string
-          created_at?: string
-          id?: string
-          published_at?: string | null
-          status?: string
-          tags?: string[]
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          author_id?: string
-          author_name?: string
-          body?: string
-          created_at?: string
-          id?: string
-          published_at?: string | null
-          status?: string
-          tags?: string[]
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
-          bio: string | null
           created_at: string
           display_name: string | null
           id: string
@@ -85,8 +46,8 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          bio?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -96,7 +57,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          bio?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -116,6 +76,7 @@ export type Database = {
           project_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           components?: Json | null
           created_at?: string
