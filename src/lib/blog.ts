@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Limits. The database enforces the same numbers, so these only give friendly messages first. */
 export const LIMITS = { title: [3, 120], body: [1, 20000], name: [1, 40], bio: [0, 300], tags: 5, tagLength: 24 } as const;
@@ -26,8 +27,63 @@ export interface Profile {
   bio: string | null;
 }
 
-// The generated types already include blog_posts and profiles.bio once the blog migration is applied.
-const blogSupabase = supabase;
+// Keep this feature's schema local until the generated database types include its migration.
+// This narrow client type avoids cascading errors in the shared generated schema.
+type BlogPostRow = {
+  id: string;
+  author_id: string;
+  author_name: string;
+  title: string;
+  body: string;
+  tags: string[];
+  status: PostStatus;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type BlogPostInsert = Pick<BlogPostRow, "author_id" | "author_name" | "title" | "body"> &
+  Partial<Omit<BlogPostRow, "author_id" | "author_name" | "title" | "body">>;
+
+type BlogPostUpdate = Partial<BlogPostRow>;
+
+type BlogProfileRow = {
+  id: string;
+  user_id: string;
+  display_name: string | null;
+  preferred_language: string | null;
+  save_history: boolean | null;
+  bio: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type BlogProfileInsert = Pick<BlogProfileRow, "user_id"> & Partial<Omit<BlogProfileRow, "user_id">>;
+type BlogProfileUpdate = Partial<BlogProfileRow>;
+
+type BlogDatabase = {
+  __InternalSupabase: { PostgrestVersion: "13.0.5" };
+  public: {
+    Tables: {
+      blog_posts: {
+        Row: BlogPostRow;
+        Insert: BlogPostInsert;
+        Update: BlogPostUpdate;
+        Relationships: [];
+      };
+      profiles: {
+        Row: BlogProfileRow;
+        Insert: BlogProfileInsert;
+        Update: BlogProfileUpdate;
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+  };
+};
+
+const blogSupabase = supabase as unknown as SupabaseClient<BlogDatabase>;
 
 /** A friendly sentence for any failure, so screens never show raw database text. */
 export const friendlyError = (error: unknown): string => {
