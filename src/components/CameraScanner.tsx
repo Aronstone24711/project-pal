@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Camera, Upload, Loader2, ScanLine, ImageIcon, Keyboard, Plus, X } from "lucide-react";
+import { Camera, Upload, Loader2, ScanLine, ImageIcon, Keyboard, Plus, X, Cpu } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { invokeFunction } from "@/lib/invokeFunction";
 import { Component } from "@/types/arduino";
@@ -230,7 +230,7 @@ const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: Came
       </div>
 
       {mode === "select" && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card 
             className="cursor-pointer hover:border-primary transition-all hover:shadow-lg group"
             onClick={() => !full && startCamera()}
@@ -277,7 +277,26 @@ const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: Came
               </div>
             </CardContent>
           </Card>
-          
+
+          <Card
+            className="cursor-pointer hover:border-primary transition-all hover:shadow-lg group"
+            role="button"
+            tabIndex={0}
+            aria-label="PCB Analyzer"
+            onClick={() => setMode("pcb")}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setMode("pcb"); } }}
+          >
+            <CardContent className="p-6 flex flex-col items-center gap-3">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                <Cpu className="w-7 h-7 text-primary" />
+              </div>
+              <div className="text-center">
+                <h3 className="font-semibold text-foreground text-sm">PCB Analyzer</h3>
+                <p className="text-xs text-muted-foreground">Read a circuit board</p>
+              </div>
+            </CardContent>
+          </Card>
+
           <input
             ref={fileInputRef}
             type="file"
@@ -289,8 +308,6 @@ const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: Came
           />
         </div>
       )}
-
-      {mode === "select" && <Button variant="outline" className="w-full" onClick={() => setMode("pcb")}>PCB Analyzer</Button>}
 
       {mode === "manual" && (
         <Card>

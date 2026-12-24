@@ -546,7 +546,7 @@ Return JSON with this exact structure:
       },
       signal: controller.signal,
       body: JSON.stringify({
-        model: FAST_ACTIONS.has(action) ? "google/gemini-2.5-flash" : "google/gemini-2.5-pro",
+        model: FAST_ACTIONS.has(action) ? "google/gemini-2.5-flash" : "google/gemini-3.1-pro-preview",
         messages,
         // Lower temperature gives steadier, more accurate answers for lookup-style tasks.
         ...(FAST_ACTIONS.has(action) ? { temperature: 0.3, max_tokens: 3000 } : {}),

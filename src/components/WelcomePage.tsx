@@ -111,9 +111,8 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           Build electronics projects with the parts you already have
         </h1>
 
-        <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-          New to electronics? Start with a short lesson. Already have parts on your desk? Take a photo
-          and we will suggest what to build, show you how to wire it, and give you the code.
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+          Learn, build or fix: pick one below.
         </p>
 
       </section>
@@ -137,9 +136,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
 
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
       <section className="max-w-5xl mx-auto">
-        <SkillLevelPicker className="mt-8" />
-
-        <h2 className="mt-12 text-xl font-semibold">What would you like to do?</h2>
+        <h2 className="mt-8 text-xl font-semibold">What would you like to do?</h2>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
           {actionOrder.map((id, index) => {
             const action = actions[id];
@@ -163,7 +160,18 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           })}
         </ul>
 
-        <h2 className="mt-14 text-xl font-semibold">Pick your board</h2>
+        <SkillLevelPicker className="mt-8" />
+
+      </section>
+      </TabsContent>
+
+      <TabsContent value="learn" forceMount className="data-[state=inactive]:hidden">
+        <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
+      </TabsContent>
+
+      <TabsContent value="build" forceMount className="data-[state=inactive]:hidden">
+        <section className="max-w-5xl mx-auto">
+        <h2 className="mt-8 text-xl font-semibold">Pick your board</h2>
         <p className="mt-1 text-base text-muted-foreground">A board is the small computer your project runs on. Not sure? Choose Arduino.</p>
         <ul className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
           {boards.map((board) => (
@@ -217,14 +225,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
             </button>
           </li>
         </ul>
-      </section>
-      </TabsContent>
-
-      <TabsContent value="learn" forceMount className="data-[state=inactive]:hidden">
-        <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
-      </TabsContent>
-
-      <TabsContent value="build" forceMount className="data-[state=inactive]:hidden">
+        </section>
         <FeaturedProjects onStartProject={onStartProject} />
         <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
       </TabsContent>
@@ -238,27 +239,11 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <HowItWorks />
         <FeatureGrid />
         <HomeFaq />
+        <p className="mt-10 max-w-2xl mx-auto text-center text-base text-muted-foreground">
+          Lessons, board notes, saved plans, your own ideas and Build Journal entries remain available offline. AI scans and new plans, live weather, and community features need internet.
+        </p>
       </TabsContent>
       </Tabs>
-
-      <section className="max-w-5xl mx-auto pt-20">
-        <div className="rounded-lg glass-strong p-8 md:p-10 text-center">
-          <h2 className="mt-3 font-display text-2xl md:text-3xl font-bold">
-            Ready to build something?
-          </h2>
-          <p className="mt-3 text-base text-muted-foreground max-w-xl mx-auto">
-            Lessons, board notes, saved plans, your own ideas and Build Journal entries remain available offline. AI scans and new plans, live weather, and community features need internet.
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-            <Button size="lg" onClick={onContinue} className="gap-2">
-              <ScanLine className="w-5 h-5" aria-hidden="true" /> Scan my parts <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Button>
-            <Button size="lg" variant="outline" onClick={onDebug} className="gap-2">
-              <Wrench className="w-5 h-5" aria-hidden="true" /> Fix my project
-            </Button>
-          </div>
-        </div>
-      </section>
 
       <AddBoardDialog open={addBoardOpen} onOpenChange={setAddBoardOpen} language={language} />
     </div>

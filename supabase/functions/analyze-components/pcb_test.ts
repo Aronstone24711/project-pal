@@ -12,7 +12,6 @@ Deno.test("PCB rejects empty, too many, unsupported and oversize images", () => 
   assertEquals(pcbRequestSchema.safeParse({ images: ["https://example.com/board.jpg"], sides: ["top"] }).success, false);
   assertEquals(pcbRequestSchema.safeParse({ images: ["data:image/jpeg;base64," + "A".repeat(6_000_000)], sides: ["top"] }).success, false);
 });
-Deno.test("PCB returns validation errors and holds inference until replacement approval", async () => {
+Deno.test("PCB returns validation errors", async () => {
   assertEquals((await analyzePCB({ images: [] }, "en", {})).status, 400);
-  assertEquals((await analyzePCB({ images: [image], sides: ["top"] }, "en", {})).status, 503);
 });
