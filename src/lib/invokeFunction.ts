@@ -29,7 +29,7 @@ export type ApiResult = any;
 interface Options {
   body?: Record<string, unknown>;
   /** Give up after this long. AI calls are slow, so the default is generous. */
-  timeoutMs?: number;
+  timeoutMs?: number | null;
 }
 
 type Outcome<T> = { data: T; error: null } | { data: null; error: FunctionCallError };
@@ -51,7 +51,7 @@ export async function invokeFunction<T = ApiResult>(name: string, options: Optio
 
   const controller = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => {
+  const timer = options.timeoutMs === null ? undefined : setTimeout(() => {
     timedOut = true;
     controller.abort();
   }, options.timeoutMs ?? 70_000);
@@ -77,6 +77,6 @@ export async function invokeFunction<T = ApiResult>(name: string, options: Optio
   } catch {
     return fail(timedOut ? "timeout" : navigator.onLine === false ? "offline" : "network");
   } finally {
-    clearTimeout(timer);
+    if (timer !== undefined) clearTimeout(timer);
   }
 }

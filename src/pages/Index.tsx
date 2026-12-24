@@ -325,7 +325,8 @@ const Index = () => {
           )}
           
           {state === "scan" && (
-            <CameraScanner onComponentsIdentified={handleComponentsIdentified} language={language?.code || "en"} />
+            <CameraScanner onComponentsIdentified={handleComponentsIdentified} language={language?.code || "en"}
+              onPCBProjects={(parts) => { setComponents(parts); setProjects([]); setState("projects"); }} />
           )}
           
           {state === "components" && (

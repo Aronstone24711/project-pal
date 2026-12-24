@@ -1,13 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { checkSafety, refusalPayload, safeLanguage, safeString } from "../_shared/safety.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { analyzePCB } from "./pcb.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
-const allowedActions = new Set(['identify', 'suggest_projects', 'get_instructions', 'fix_code', 'board_info', 'custom_project']);
+const allowedActions = new Set(['identify', 'suggest_projects', 'get_instructions', 'fix_code', 'board_info', 'custom_project', 'analyze_pcb']);
 
 const norm = (value: unknown) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -88,6 +85,7 @@ serve(async (req) => {
     if (!imageList) return invalid(`Send up to ${MAX_IMAGES} supported images, under 9MB in total.`);
 
     const language = safeLanguage(body.language);
+    if (action === 'analyze_pcb') return analyzePCB(body, language, jsonHeaders);
     const englishLevel = ['easy', 'medium', 'hard'].includes(body.englishLevel) ? body.englishLevel : 'medium';
     // How experienced the builder says they are. Optional, so older app versions keep working.
     const skillHints: Record<string, string> = {

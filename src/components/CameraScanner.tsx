@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,13 +12,16 @@ import { MAX_PHOTOS, compressImage, mergeComponents, identifyPhotos } from "@/li
 
 interface Photo { id: string; dataUrl: string }
 
+const PCBAnalyzer = lazy(() => import("@/components/PCBAnalyzer"));
+
 interface CameraScannerProps {
   onComponentsIdentified: (components: Component[]) => void;
   language: string;
+  onPCBProjects?: (components: Component[]) => void;
 }
 
-const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps) => {
-  const [mode, setMode] = useState<"select" | "camera" | "manual">("select");
+const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: CameraScannerProps) => {
+  const [mode, setMode] = useState<"select" | "camera" | "manual" | "pcb">("select");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [progress, setProgress] = useState(0);
@@ -213,6 +216,10 @@ const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps)
 
   const full = photos.length >= MAX_PHOTOS;
 
+  if (mode === "pcb") return <Suspense fallback={<p role="status">Opening PCB Analyzer…</p>}>
+    <PCBAnalyzer language={language} onBack={() => setMode("select")} onFindProjects={onPCBProjects ?? onComponentsIdentified} />
+  </Suspense>;
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="text-center space-y-2">
@@ -282,6 +289,8 @@ const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps)
           />
         </div>
       )}
+
+      {mode === "select" && <Button variant="outline" className="w-full" onClick={() => setMode("pcb")}>PCB Analyzer</Button>}
 
       {mode === "manual" && (
         <Card>
