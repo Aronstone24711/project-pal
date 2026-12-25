@@ -132,6 +132,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           >
             <Users className="h-4 w-4" aria-hidden="true" /> Community blog
           </Link>
+          <Link
+            to="/pcb-lab"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primary/50 px-4 text-base font-medium text-primary hover:bg-primary/10 transition-colors"
+          >
+            <Cpu className="h-4 w-4" aria-hidden="true" /> PCB Lab
+          </Link>
         </div>
 
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
