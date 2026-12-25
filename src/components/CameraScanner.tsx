@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,16 +13,14 @@ import { MAX_PHOTOS, compressImage, mergeComponents, identifyPhotos } from "@/li
 
 interface Photo { id: string; dataUrl: string }
 
-const PCBAnalyzer = lazy(() => import("@/components/PCBAnalyzer"));
 
 interface CameraScannerProps {
   onComponentsIdentified: (components: Component[]) => void;
   language: string;
-  onPCBProjects?: (components: Component[]) => void;
 }
 
-const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: CameraScannerProps) => {
-  const [mode, setMode] = useState<"select" | "camera" | "manual" | "pcb">("select");
+const CameraScanner = ({ onComponentsIdentified, language }: CameraScannerProps) => {
+  const [mode, setMode] = useState<"select" | "camera" | "manual">("select");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [progress, setProgress] = useState(0);
@@ -32,6 +31,7 @@ const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: Came
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
   const { toast } = useToast();
 
   // Set video srcObject when stream is available and video element is mounted
@@ -216,9 +216,6 @@ const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: Came
 
   const full = photos.length >= MAX_PHOTOS;
 
-  if (mode === "pcb") return <Suspense fallback={<p role="status">Opening PCB Analyzer…</p>}>
-    <PCBAnalyzer language={language} onBack={() => setMode("select")} onFindProjects={onPCBProjects ?? onComponentsIdentified} />
-  </Suspense>;
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -282,17 +279,17 @@ const CameraScanner = ({ onComponentsIdentified, language, onPCBProjects }: Came
             className="cursor-pointer hover:border-primary transition-all hover:shadow-lg group"
             role="button"
             tabIndex={0}
-            aria-label="PCB Analyzer"
-            onClick={() => setMode("pcb")}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setMode("pcb"); } }}
+            aria-label="PCB Lab"
+            onClick={() => navigate("/pcb-lab")}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/pcb-lab"); } }}
           >
             <CardContent className="p-6 flex flex-col items-center gap-3">
               <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
                 <Cpu className="w-7 h-7 text-primary" />
               </div>
               <div className="text-center">
-                <h3 className="font-semibold text-foreground text-sm">PCB Analyzer</h3>
-                <p className="text-xs text-muted-foreground">Read a circuit board</p>
+                <h3 className="font-semibold text-foreground text-sm">PCB Lab</h3>
+                <p className="text-xs text-muted-foreground">Analyze or design</p>
               </div>
             </CardContent>
           </Card>

@@ -9,6 +9,7 @@ import { BrowserRouter, HashRouter, Routes, Route } from "react-router-dom";
 const Router = import.meta.env.VITE_STANDALONE ? HashRouter : BrowserRouter;
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import Index from "./pages/Index";
+const PcbLab = lazy(() => import("./pages/PcbLab"));
 const Auth = lazy(() => import("./pages/Auth"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Community = lazy(() => import("./pages/Community"));
@@ -32,6 +33,7 @@ const App = () => {
             <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/pcb-lab" element={<PcbLab />} />
               <Route path="/auth" element={<Auth mode="login" />} />
               <Route path="/signup" element={<Auth mode="signup" />} />
               <Route path="/community" element={<Community />} />

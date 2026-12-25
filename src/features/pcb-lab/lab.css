@@ -1,0 +1,50 @@
+.pcb-lab{--bg:#0B0F12;--panel:#12181C;--line:#27343C;--ink:#E6EEF0;--mute:#93A6AE;--go:#00FF66;--warn:#FFC940;--bad:#FF5A5F;color-scheme:dark}
+.pcb-lab *{box-sizing:border-box}
+.pcb-lab{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.pcb-lab main{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+.pcb-lab h1,.pcb-lab h2,.pcb-lab h3{font-family:"IBM Plex Sans Condensed",system-ui,sans-serif;margin:0 0 6px;line-height:1.2}
+.pcb-lab h1{font-size:28px}
+.pcb-lab h2{font-size:21px}
+.pcb-lab h3{font-size:17px}
+.pcb-lab p{margin:0 0 10px;max-width:72ch}
+.pcb-lab .mute{color:var(--mute)}
+.pcb-lab button,.pcb-lab select,.pcb-lab input,.pcb-lab textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px}
+.pcb-lab button{cursor:pointer}
+.pcb-lab button:disabled{opacity:.45;cursor:default}
+.pcb-lab button.go{background:var(--go);border-color:var(--go);color:#04140A;font-weight:600}
+.pcb-lab :focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.pcb-lab .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pcb-lab .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){.pcb-lab *,.pcb-lab *::before,.pcb-lab *::after{animation:none!important;transition:none!important}
+}
+.pcb-lab header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;border-bottom:1px solid var(--line);padding-bottom:12px}
+.pcb-lab [role=tab][aria-selected=true]{border-color:var(--go);color:var(--go)}
+.pcb-lab .drop{border:1px dashed var(--mute);border-radius:10px;padding:22px;text-align:center;margin-top:12px}
+.pcb-lab .drop.over{border-color:var(--go)}
+.pcb-lab .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pcb-lab .thumbs figure{margin:0;position:relative;width:104px}
+.pcb-lab .thumbs img{width:104px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.pcb-lab .thumbs button{position:absolute;top:2px;right:2px;min-height:26px;padding:0 8px}
+.pcb-lab .thumbs figcaption{font-size:12px;color:var(--mute)}
+.pcb-lab .split{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:800px){.pcb-lab .split.two{grid-template-columns:1fr 1fr}
+}
+.pcb-lab .photo{position:relative;margin:0}
+.pcb-lab .photo img{width:100%;display:block;border-radius:8px}
+.pcb-lab .photo svg{position:absolute;inset:0;width:100%;height:100%}
+.pcb-lab .scroll{overflow-x:auto}
+.pcb-lab table{border-collapse:collapse;width:100%;font-size:14px}
+.pcb-lab th,.pcb-lab td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.pcb-lab td input,.pcb-lab td select{width:100%;min-width:74px;min-height:32px;padding:3px 6px}
+.pcb-lab .score{font:600 44px/1 "IBM Plex Sans Condensed",sans-serif}
+.pcb-lab .fail{color:var(--bad)}
+.pcb-lab .warn{color:var(--warn)}
+.pcb-lab .pass{color:var(--go)}
+.pcb-lab pre{overflow:auto;background:#06090B;border-radius:8px;padding:12px;font-size:13px;max-height:420px}
+.pcb-lab tr.sel{background:#123524}
+.pcb-lab .tag{position:absolute;top:-2px;left:-2px;color:#000;font-size:11px;min-height:0;padding:0 4px;border:0;border-radius:2px;pointer-events:auto}
+.pcb-lab .steps li{list-style:none;margin:4px 0}
+.pcb-lab .steps input{min-height:0;margin-right:8px}
+.pcb-lab .sheet{background:#F4F7F5;border-radius:8px;overflow:auto}
+.pcb-lab{min-height:100vh}.pcb-lab a{color:var(--go)}
+.pcb-lab input{box-sizing:border-box;max-width:100%}
