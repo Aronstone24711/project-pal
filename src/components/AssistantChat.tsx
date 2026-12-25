@@ -126,9 +126,10 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
       <Button
         onClick={() => setOpen(true)}
         size="lg"
-        className="fixed bottom-4 right-4 z-50 gap-2 shadow-lg glow-primary"
+        aria-label="Ask Pal"
+        className="fixed bottom-4 right-4 z-50 gap-2 rounded-full shadow-lg glow-primary max-sm:h-14 max-sm:w-14 max-sm:p-0"
       >
-        <Bot className="w-5 h-5" /> Ask Pal
+        <Bot className="w-5 h-5" /> <span className="max-sm:hidden">Ask Pal</span>
       </Button>
     );
   }

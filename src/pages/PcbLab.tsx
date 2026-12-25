@@ -13,7 +13,15 @@ const PcbLab = () => {
     const root = ref.current;
     if (!root) return;
     root.innerHTML = LAB_MARKUP; // fixed markup from our own source
-    return mountLab(root, labAI);
+    const cleanup = mountLab(root, labAI);
+    // A project idea handed over from the home page opens the Design side, filled in.
+    const idea = new URLSearchParams(window.location.hash.split("?")[1] ?? window.location.search).get("idea");
+    if (idea) {
+      root.querySelector<HTMLButtonElement>("#tabG")?.click();
+      const box = root.querySelector<HTMLTextAreaElement>("#idea");
+      if (box) box.value = idea.slice(0, 500);
+    }
+    return cleanup;
   }, []);
 
   return <div ref={ref} className="pcb-lab" />;

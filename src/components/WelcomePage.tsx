@@ -15,6 +15,7 @@ import BoardKnowledge from "@/components/BoardKnowledge";
 import { useCustomBoards } from "@/hooks/useCustomBoards";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { StarterProject } from "@/data/starterProjects";
+import WeatherMaker from "@/components/home/WeatherMaker";
 import SkillLevelPicker from "@/components/SkillLevelPicker";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
 import type { HomeAction } from "@/data/skillLevels";
@@ -120,6 +121,8 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <p className="mt-4 max-w-xl text-lg text-white/85">
           Learn the basics, build from your parts, fix what is broken, or draw your own circuit board.
         </p>
+
+        <WeatherMaker />
 
       </section>
 

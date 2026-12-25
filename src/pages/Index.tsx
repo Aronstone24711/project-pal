@@ -1,3 +1,4 @@
+import FloatingParts from "@/components/FloatingParts";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import OnlineNow from "@/components/OnlineNow";
@@ -233,6 +234,7 @@ const Index = () => {
 
   return (
     <>
+      <FloatingParts />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
