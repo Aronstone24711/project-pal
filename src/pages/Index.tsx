@@ -9,7 +9,6 @@ import HeaderMenu from "@/components/HeaderMenu";
 import LocationSelector from "@/components/LocationSelector";
 import WeatherDisplay from "@/components/WeatherDisplay";
 import SettingsDialog from "@/components/SettingsDialog";
-import WeatherBackdrop from "@/components/WeatherBackdrop";
 import AssistantChat from "@/components/AssistantChat";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
@@ -234,7 +233,6 @@ const Index = () => {
 
   return (
     <>
-      <WeatherBackdrop />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -245,7 +243,7 @@ const Index = () => {
         <header className="border-b border-border/40 glass sticky top-0 z-40 rounded-none">
           <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-background flex items-center justify-center overflow-hidden sunny-glow">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center overflow-hidden sunny-glow">
                 <img src={searchAllLogo} alt="Search All Logo" className="w-full h-full object-contain mix-blend-screen" />
               </div>
               <div>

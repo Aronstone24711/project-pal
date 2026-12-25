@@ -94,11 +94,11 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
 
   return (
     <div className="relative">
-      <section className="max-w-5xl mx-auto pt-8 md:pt-14">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">
+      <section className="board-hero max-w-5xl mx-auto mt-2 rounded-2xl p-6 text-white md:p-12">
+        <p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/20 px-3 py-1 text-sm text-white">
           {online ? (
             <>
-              <Wifi className="w-4 h-4 text-primary" aria-hidden="true" /> Online
+              <Wifi className="w-4 h-4 text-emerald-300" aria-hidden="true" /> Online
             </>
           ) : (
             <>
@@ -107,12 +107,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           )}
         </p>
 
-        <h1 className="mt-6 max-w-3xl text-balance font-display text-4xl md:text-6xl font-bold leading-[1.1]">
+        <h1 className="mt-6 max-w-3xl text-balance font-display text-4xl md:text-5xl font-extrabold leading-[1.1]">
           Build electronics projects with the parts you already have
         </h1>
 
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          Learn, build or fix: pick one below.
+        <p className="mt-4 max-w-xl text-lg text-white/85">
+          Learn the basics, build from your parts, fix what is broken, or draw your own circuit board.
         </p>
 
       </section>
@@ -132,18 +132,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
           >
             <Users className="h-4 w-4" aria-hidden="true" /> Community blog
           </Link>
-          <Link
-            to="/pcb-lab"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primary/50 px-4 text-base font-medium text-primary hover:bg-primary/10 transition-colors"
-          >
-            <Cpu className="h-4 w-4" aria-hidden="true" /> PCB Lab
-          </Link>
         </div>
 
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
       <section className="max-w-5xl mx-auto">
         <h2 className="mt-8 text-xl font-semibold">What would you like to do?</h2>
-        <ul className="mt-4 grid gap-4 md:grid-cols-3">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {actionOrder.map((id, index) => {
             const action = actions[id];
             const Icon = action.icon;
@@ -164,6 +158,16 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
               </li>
             );
           })}
+          <li>
+            <Link to="/pcb-lab" className="flex h-full w-full flex-col items-start rounded-xl glass p-5 text-left transition-colors hover:border-primary">
+              <Cpu className="h-7 w-7 text-accent" aria-hidden="true" />
+              <span className="mt-3 text-xl font-semibold">Make a circuit board</span>
+              <span className="mt-1 text-base text-muted-foreground">Design a circuit, get a draft PCB, or check a board from photos.</span>
+              <span className="mt-4 inline-flex items-center gap-2 font-medium text-accent">
+                Open PCB Lab <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </Link>
+          </li>
         </ul>
 
         <SkillLevelPicker className="mt-8" />

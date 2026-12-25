@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowLeft, Lock, PenLine, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import WeatherBackdrop from "@/components/WeatherBackdrop";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
@@ -24,7 +23,6 @@ const BlogShell = ({ title, description, children }: Props) => {
 
   return (
     <div className="min-h-screen">
-      <WeatherBackdrop />
       <a href="#blog-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
       <header className="border-b border-border/60 bg-background/70 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">

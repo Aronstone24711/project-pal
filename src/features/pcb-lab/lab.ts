@@ -2,6 +2,7 @@
 // PCB Lab screen logic. Plain DOM code, mounted by src/pages/PcbLab.tsx.
 // Every value from the AI or a file is escaped with esc() before it reaches innerHTML.
 import type { LabAI } from "./api";
+import { layoutBoard, boardSvg, boardKicad, boardSize } from "./board";
 
 export function mountLab(root: HTMLElement, ai: LabAI) {
 const life = new AbortController();
@@ -212,6 +213,11 @@ function drawDesign(){
   const COL={power:'#ff6b5e',ground:'#7d8a94',digital:'#e8b93f',data:'#5aa9ff',pwm:'#2dbe6c'};
   const wiring=`<div class="sheet" id="sheet">${diagram(d)}</div><p class="mute">Select a connection to trace it on the diagram.</p>
     <div class="wires">${drawn.map((n,i)=>`<button data-w="${i}" aria-pressed="false" style="--c:${COL[n.signal]||'#888'}">${esc(n.from)} to ${esc(n.to)} (${esc(n.signal)})</button>`).join('')}</div>`;
+  const pcb=layoutBoard(d),size=boardSize(pcb);
+  const board=(pcb.failed.length?`<div class="box"><b class="fail">${pcb.failed.length} connection${pcb.failed.length>1?'s':''} could not be routed:</b> ${esc(pcb.failed.join(', '))}. Route these yourself before using the board.</div>`:'')+
+    `<div class="pcb">${boardSvg(pcb)}</div><p class="mute">About ${Math.round(size.width)} × ${Math.round(size.height)} mm, two layers. Orange is the top layer, blue is the bottom.</p>
+    <div class="row"><button data-act="kicad">Save KiCad board</button><button data-act="pcbsvg">Save layout picture</button></div>
+    <p class="box notice"><b>This PCB layout might not be correct for your use.</b> It is generated automatically. Modules appear as rows of pins: check the pin order and spacing against your real parts, open the file in KiCad and run the design rule check before ordering.</p>`;
   const list=c.map(x=>`<div class="box"><b class="${x.level}">${x.level==='pass'?'Pass':x.level==='fail'?'Fix':'Check'}</b> ${esc(x.text)}</div>`).join('')+(fails?'<p><button data-act="fix">Fix the failed checks</button></p>':'');
   const parts=`<div class="box"><div class="scroll"><table><tr><th>Ref</th><th>Part</th><th>Qty</th></tr>${arr(d.parts).map(p=>`<tr><td>${esc(p.ref)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)}</td></tr>`).join('')}</table></div></div><div class="row"><button data-act="csvG">Save parts CSV</button><button data-act="svg">Save diagram</button><button data-act="jsonG">Save netlist JSON</button></div>`;
   const code=`<div class="box"><h3>${esc(d.code?.filename||'Code')}</h3><pre>${esc(d.code?.source)}</pre><div class="row"><button data-act="copy">Copy code</button><button data-act="code">Save code</button></div></div>`;
@@ -219,9 +225,9 @@ function drawDesign(){
   const banner=pending?'<div class="box pending"><span><b>Change applied as a draft.</b> Review it, then keep or discard it.</span><button data-act="undo">Discard</button><button class="go" data-act="keep">Keep change</button></div>':'';
   $('outG').innerHTML=frame('g',d.name,`<p>${esc(d.summary)}</p>`+(fails?`<p class="fail">${fails} problem${fails>1?'s':''} to fix before powering this.</p>`:'')+banner,
     [[`${passed} of ${c.length}`,'checks passed',fails?'fail':'pass'],[`${Math.round(total)} mA`,`estimated, of ${$('power').value} mA`],[arr(d.parts).length,`parts, ${arr(d.nets).length} connections`]],
-    [['wiring','Wiring',wiring],['checks','Checks',list],['parts','Parts',parts],['code','Code',code],['test','Test plan',test]],
+    [['wiring','Wiring',wiring],['pcb','PCB',board],['checks','Checks',list],['parts','Parts',parts],['code','Code',code],['test','Test plan',test]],
     `<div class="box"><h3>Change this design</h3><p><input id="change" style="width:100%" aria-label="What should change" placeholder="Add a buzzer when the tank is empty"></p><div class="row"><button data-act="change">Suggest change</button>${history.length&&!pending?'<button data-act="undo">Undo last change</button>':''}</div></div>
-    <p class="mute">This is a wiring design, not a manufacturing layout. There are no Gerber files. Review it before building.</p>`);
+    <p class="mute">Everything here is an AI draft, including the PCB layout. Review it before building or ordering.</p>`);
 }
 
 /* ---------- actions and export ---------- */
@@ -246,6 +252,8 @@ on('click',async e=>{
   if(act==='copy'){try{await navigator.clipboard.writeText(design.code?.source||'');$('statG').textContent='Code copied.';}catch{$('statG').textContent='Select the code and copy it by hand.';}}
   if(act==='code')save(String(design.code?.filename||'main.txt').replace(/[^\w.-]/g,'_')+'.txt',design.code?.source||'','statG');
   if(act==='csvG')save('parts.csv',csv([['Ref','Part','Qty'],...arr(design.parts).map(p=>[p.ref,p.name,p.qty])]),'statG');
+  if(act==='kicad')save('board-draft.kicad_pcb',boardKicad(layoutBoard(design)),'statG');
+  if(act==='pcbsvg')save('board-layout.svg',boardSvg(layoutBoard(design)),'statG');
   if(act==='svg')save('wiring.svg',$('sheet').innerHTML,'statG');
   if(act==='jsonG')save('netlist.json',JSON.stringify(design,null,2),'statG');
 });
