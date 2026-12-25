@@ -91,3 +91,10 @@
 .pcb-lab .steps li{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:12px}
 .pcb-lab .pcb svg{display:block;width:100%;height:auto;max-height:640px}
 .pcb-lab .notice{border-color:var(--warn)}
+
+/* colour */
+.pcb-lab header{border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#dc2626,#f59e0b,#059669,#2563eb,#7c3aed) 1}
+.pcb-lab .side{border-top:4px solid #7c3aed}
+.pcb-lab .stats .box:nth-child(1){background:#ECFDF5}
+.pcb-lab .stats .box:nth-child(2){background:#EFF6FF}
+.pcb-lab .stats .box:nth-child(3){background:#F5F3FF}

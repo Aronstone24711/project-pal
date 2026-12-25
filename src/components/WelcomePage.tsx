@@ -90,6 +90,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
       onClick: onDebug,
     },
   };
+  // One colour per choice, so each is easy to find again.
+  const tones: Record<HomeAction, { card: string; icon: string; cta: string }> = {
+    learn: { card: "border-t-blue-600 bg-blue-50", icon: "bg-blue-600", cta: "text-blue-800" },
+    build: { card: "border-t-emerald-600 bg-emerald-50", icon: "bg-emerald-700", cta: "text-emerald-800" },
+    debug: { card: "border-t-amber-500 bg-amber-50", icon: "bg-amber-700", cta: "text-amber-800" },
+  };
   const actionOrder: HomeAction[] = profile?.homeOrder ?? ["learn", "build", "debug"];
 
   return (
@@ -121,7 +127,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3">
           <TabsList aria-label="Sections" className="h-auto flex-wrap justify-start gap-1 glass p-1.5">
             {TABS.map((t) => (
-              <TabsTrigger key={t.id} value={t.id} className="min-h-11 px-4 text-base">
+              <TabsTrigger key={t.id} value={t.id} className="min-h-11 px-4 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 {t.label}
               </TabsTrigger>
             ))}
@@ -138,7 +144,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
       <section className="max-w-5xl mx-auto">
         <h2 className="mt-8 text-xl font-semibold">What would you like to do?</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {actionOrder.map((id, index) => {
+          {actionOrder.map((id) => {
             const action = actions[id];
             const Icon = action.icon;
             return (
@@ -146,12 +152,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
                 <button
                   type="button"
                   onClick={action.onClick}
-                  className={`flex h-full w-full flex-col items-start rounded-xl p-5 text-left transition-colors hover:border-primary ${index === 0 ? "glass-strong" : "glass"}`}
+                  className={`flex h-full w-full flex-col items-start rounded-xl border border-t-4 p-5 text-left transition-shadow hover:shadow-lg ${tones[id].card}`}
                 >
-                  <Icon className="h-7 w-7 text-primary" aria-hidden="true" />
+                  <span className={`rounded-lg p-2.5 text-white ${tones[id].icon}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
                   <span className="mt-3 text-xl font-semibold">{action.title}</span>
                   <span className="mt-1 text-base text-muted-foreground">{action.text}</span>
-                  <span className="mt-4 inline-flex items-center gap-2 font-medium text-primary">
+                  <span className={`mt-4 inline-flex items-center gap-2 font-medium ${tones[id].cta}`}>
                     {action.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </button>
@@ -159,11 +165,11 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
             );
           })}
           <li>
-            <Link to="/pcb-lab" className="flex h-full w-full flex-col items-start rounded-xl glass p-5 text-left transition-colors hover:border-primary">
-              <Cpu className="h-7 w-7 text-accent" aria-hidden="true" />
+            <Link to="/pcb-lab" className="flex h-full w-full flex-col items-start rounded-xl border border-t-4 border-t-violet-600 bg-violet-50 p-5 text-left transition-shadow hover:shadow-lg">
+              <span className="rounded-lg bg-violet-600 p-2.5 text-white"><Cpu className="h-6 w-6" aria-hidden="true" /></span>
               <span className="mt-3 text-xl font-semibold">Make a circuit board</span>
               <span className="mt-1 text-base text-muted-foreground">Design a circuit, get a draft PCB, or check a board from photos.</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-medium text-accent">
+              <span className="mt-4 inline-flex items-center gap-2 font-medium text-violet-800">
                 Open PCB Lab <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </Link>

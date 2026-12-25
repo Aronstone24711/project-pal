@@ -112,15 +112,18 @@
   }
   .glass-strong { border-color: hsl(var(--primary) / 0.5); }
 
+  header.glass { border-style: solid; border-width: 0 0 4px; border-color: transparent; border-image: linear-gradient(90deg, #dc2626, #f59e0b, #059669, #2563eb, #7c3aed) 1; }
+
   /* Home hero: a piece of circuit board with copper traces and via holes. */
   .board-hero {
-    background-color: hsl(160 72% 15%);
+    background-color: hsl(165 75% 17%);
     background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='320' fill='none'%3E%3Cg stroke='%23d98c4a' stroke-width='3' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M560 48H430l-36 36H300M560 96H452l-48 48v62l-36 36h-70M560 232h-86l-44 44H330M500 320v-34l26-26h34M470 0v20l-22 22h-60'/%3E%3C/g%3E%3Cg stroke='%23d98c4a' stroke-width='4' fill='%230b3526' opacity='.8'%3E%3Ccircle cx='296' cy='84' r='6'/%3E%3Ccircle cx='294' cy='242' r='6'/%3E%3Ccircle cx='326' cy='276' r='6'/%3E%3Ccircle cx='384' cy='42' r='6'/%3E%3C/g%3E%3C/svg%3E");
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='320' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath stroke='%23ff6b5e' d='M560 48H430l-36 36H300'/%3E%3Cpath stroke='%23ffc940' d='M560 96H452l-48 48v62l-36 36h-70'/%3E%3Cpath stroke='%235aa9ff' d='M560 232h-86l-44 44H330'/%3E%3Cpath stroke='%23c084fc' d='M500 320v-34l26-26h34M470 0v20l-22 22h-60'/%3E%3Cg stroke-width='5' fill='%230b3526'%3E%3Ccircle stroke='%23ff6b5e' cx='296' cy='84' r='7'/%3E%3Ccircle stroke='%23ffc940' cx='294' cy='242' r='7'/%3E%3Ccircle stroke='%235aa9ff' cx='326' cy='276' r='7'/%3E%3Ccircle stroke='%23c084fc' cx='384' cy='42' r='7'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(115deg, hsl(165 75% 17%) 35%, hsl(195 70% 22%) 70%, hsl(250 45% 30%));
     background-repeat: no-repeat;
-    background-position: right center;
+    background-position: right center, center;
   }
-  @media (max-width: 899px) { .board-hero { background-image: none; } }
+  @media (max-width: 899px) { .board-hero { background-image: linear-gradient(150deg, hsl(165 75% 17%) 40%, hsl(195 70% 22%), hsl(250 45% 30%)); } }
 
   .sky-fade { animation: sky-fade-in 1.2s ease both; }
   @keyframes sky-fade-in { from { opacity: 0; } to { opacity: 1; } }
