@@ -16,9 +16,8 @@ import { useCustomBoards } from "@/hooks/useCustomBoards";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { StarterProject } from "@/data/starterProjects";
 import MakerPath from "@/components/home/MakerPath";
-import CircuitBench from "@/components/home/CircuitBench";
+import Playground from "@/components/home/Playground";
 import DailyChallenge from "@/components/home/DailyChallenge";
-import WeatherStation from "@/components/home/WeatherStation";
 import SkyDecor from "@/components/home/SkyDecor";
 import { useTheme } from "@/contexts/ThemeContext";
 import WeatherMaker from "@/components/home/WeatherMaker";
@@ -150,8 +149,6 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
 
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
       <MakerPath openTab={openTab} />
-      <WeatherStation />
-      <CircuitBench />
       <section className="max-w-5xl mx-auto">
         <h2 className="mt-10 text-2xl font-bold">What would you like to do?</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -190,6 +187,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <SkillLevelPicker className="mt-8" />
 
       </section>
+      <Playground />
       <DailyChallenge />
       <FeaturedProjects onStartProject={onStartProject} />
       </TabsContent>
