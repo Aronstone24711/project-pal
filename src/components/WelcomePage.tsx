@@ -18,6 +18,9 @@ import type { StarterProject } from "@/data/starterProjects";
 import MakerPath from "@/components/home/MakerPath";
 import CircuitBench from "@/components/home/CircuitBench";
 import DailyChallenge from "@/components/home/DailyChallenge";
+import WeatherStation from "@/components/home/WeatherStation";
+import SkyDecor from "@/components/home/SkyDecor";
+import { useTheme } from "@/contexts/ThemeContext";
 import WeatherMaker from "@/components/home/WeatherMaker";
 import SkillLevelPicker from "@/components/SkillLevelPicker";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
@@ -51,6 +54,10 @@ const tabFromHash = (): HomeTab => {
 const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "easy", onAskPal, onStartProject }: WelcomePageProps) => {
   const { boards: customBoards, removeBoard } = useCustomBoards();
   const online = useOnlineStatus();
+  const { theme, weatherData } = useTheme();
+  // The banner sky follows the live weather.
+  const mood = !weatherData ? "default" : theme === "night" ? "night" : /rain|drizzle|thunder/.test(weatherData.main) ? "rainy"
+    : /cloud|mist|haze|fog|smoke|snow/.test(weatherData.main) ? "cloudy" : "sunny";
   const [addBoardOpen, setAddBoardOpen] = useState(false);
   const [tab, setTab] = useState<HomeTab>(() => tabFromHash());
   const openTab = (next: HomeTab) => {
@@ -96,15 +103,17 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
   };
   // One colour per choice, so each is easy to find again.
   const tones: Record<HomeAction, { card: string; icon: string; cta: string }> = {
-    learn: { card: "border-t-blue-600 bg-blue-50", icon: "bg-blue-600", cta: "text-blue-800" },
-    build: { card: "border-t-emerald-600 bg-emerald-50", icon: "bg-emerald-700", cta: "text-emerald-800" },
-    debug: { card: "border-t-amber-500 bg-amber-50", icon: "bg-amber-700", cta: "text-amber-800" },
+    learn: { card: "from-blue-600 to-indigo-700", icon: "bg-white/20", cta: "text-white" },
+    build: { card: "from-emerald-700 to-teal-800", icon: "bg-white/20", cta: "text-white" },
+    debug: { card: "from-orange-700 to-rose-700", icon: "bg-white/20", cta: "text-white" },
   };
   const actionOrder: HomeAction[] = profile?.homeOrder ?? ["learn", "build", "debug"];
 
   return (
     <div className="relative">
-      <section className="board-hero max-w-5xl mx-auto mt-2 rounded-2xl p-6 text-white md:p-12">
+      <section className={`board-hero sky-${mood} relative overflow-hidden max-w-5xl mx-auto mt-2 rounded-2xl p-6 text-white md:p-12`}>
+        <SkyDecor mood={mood} />
+        <div className="relative">
         <p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/20 px-3 py-1 text-sm text-white">
           {online ? (
             <>
@@ -126,6 +135,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         </p>
 
         <WeatherMaker />
+        </div>
 
       </section>
 
@@ -140,6 +150,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
 
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
       <MakerPath openTab={openTab} />
+      <WeatherStation />
       <CircuitBench />
       <section className="max-w-5xl mx-auto">
         <h2 className="mt-10 text-2xl font-bold">What would you like to do?</h2>
@@ -152,11 +163,11 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
                 <button
                   type="button"
                   onClick={action.onClick}
-                  className={`flex h-full w-full flex-col items-start rounded-xl border border-t-4 p-5 text-left transition-shadow hover:shadow-lg ${tones[id].card}`}
+                  className={`flex h-full w-full flex-col items-start rounded-xl bg-gradient-to-br p-5 text-left text-white shadow-md transition-transform hover:-translate-y-1 hover:shadow-xl ${tones[id].card}`}
                 >
                   <span className={`rounded-lg p-2.5 text-white ${tones[id].icon}`}><Icon className="h-6 w-6" aria-hidden="true" /></span>
                   <span className="mt-3 text-xl font-semibold">{action.title}</span>
-                  <span className="mt-1 text-base text-muted-foreground">{action.text}</span>
+                  <span className="mt-1 text-base text-white/90">{action.text}</span>
                   <span className={`mt-4 inline-flex items-center gap-2 font-medium ${tones[id].cta}`}>
                     {action.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
@@ -165,11 +176,11 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
             );
           })}
           <li>
-            <Link to="/pcb-lab" className="flex h-full w-full flex-col items-start rounded-xl border border-t-4 border-t-violet-600 bg-violet-50 p-5 text-left transition-shadow hover:shadow-lg">
-              <span className="rounded-lg bg-violet-600 p-2.5 text-white"><Cpu className="h-6 w-6" aria-hidden="true" /></span>
+            <Link to="/pcb-lab" className="flex h-full w-full flex-col items-start rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-700 p-5 text-left text-white shadow-md transition-transform hover:-translate-y-1 hover:shadow-xl">
+              <span className="rounded-lg bg-white/20 p-2.5 text-white"><Cpu className="h-6 w-6" aria-hidden="true" /></span>
               <span className="mt-3 text-xl font-semibold">Make a circuit board</span>
-              <span className="mt-1 text-base text-muted-foreground">Design a circuit, get a draft PCB, or check a board from photos.</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-medium text-violet-800">
+              <span className="mt-1 text-base text-white/90">Design a circuit, get a draft PCB, or check a board from photos.</span>
+              <span className="mt-4 inline-flex items-center gap-2 font-medium text-white">
                 Open PCB Lab <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </Link>

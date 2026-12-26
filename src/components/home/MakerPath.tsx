@@ -24,7 +24,7 @@ const MakerPath = ({ openTab }: { openTab: (tab: "learn" | "build" | "ideas") =>
   ];
 
   return (
-    <section aria-labelledby="path" className="mx-auto mt-8 max-w-5xl">
+    <section aria-labelledby="path" className="mx-auto mt-8 max-w-5xl rounded-2xl bg-gradient-to-r from-sky-100 via-amber-100 to-pink-100 p-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 id="path" className="text-2xl font-bold">Your maker path</h2>
         <p className="text-muted-foreground"><strong className="text-foreground">{level}</strong>, {xp} XP{next ? `. ${next[0] - xp} XP to ${next[1]}` : ""}</p>
@@ -34,7 +34,7 @@ const MakerPath = ({ openTab }: { openTab: (tab: "learn" | "build" | "ideas") =>
         {stops.map(({ title, note, done, icon: Icon, tone, go, to }) => {
           const body = (
             <>
-              <span className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white ring-4 ring-background ${tone}`}>
+              <span className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-white ring-4 ring-white ${tone}`}>
                 <Icon className="h-7 w-7" aria-hidden="true" />
                 {done && <span className="absolute -right-1 -top-1 rounded-full bg-white p-0.5 text-emerald-700 shadow"><Check className="h-4 w-4" aria-label="Done" /></span>}
               </span>

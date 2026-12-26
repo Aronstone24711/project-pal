@@ -119,16 +119,28 @@
 
   @keyframes current { to { stroke-dashoffset: -40; } }
 
+  @keyframes rain { to { transform: translateY(640px); } }
+
+  /* A colour wash behind every page. */
+  body {
+    background-image:
+      radial-gradient(60rem 40rem at 0% 0%, hsl(190 95% 75% / 0.45), transparent 60%),
+      radial-gradient(55rem 40rem at 100% 15%, hsl(320 90% 80% / 0.45), transparent 60%),
+      radial-gradient(60rem 45rem at 10% 70%, hsl(45 100% 70% / 0.45), transparent 60%),
+      radial-gradient(60rem 45rem at 95% 95%, hsl(260 90% 80% / 0.45), transparent 60%);
+    background-attachment: fixed;
+  }
+
   /* Home hero: a piece of circuit board with copper traces and via holes. */
   .board-hero {
     background-color: hsl(165 75% 17%);
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='320' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Cpath stroke='%23ff6b5e' d='M560 48H430l-36 36H300'/%3E%3Cpath stroke='%23ffc940' d='M560 96H452l-48 48v62l-36 36h-70'/%3E%3Cpath stroke='%235aa9ff' d='M560 232h-86l-44 44H330'/%3E%3Cpath stroke='%23c084fc' d='M500 320v-34l26-26h34M470 0v20l-22 22h-60'/%3E%3Cg stroke-width='5' fill='%230b3526'%3E%3Ccircle stroke='%23ff6b5e' cx='296' cy='84' r='7'/%3E%3Ccircle stroke='%23ffc940' cx='294' cy='242' r='7'/%3E%3Ccircle stroke='%235aa9ff' cx='326' cy='276' r='7'/%3E%3Ccircle stroke='%23c084fc' cx='384' cy='42' r='7'/%3E%3C/g%3E%3C/svg%3E"),
-      linear-gradient(115deg, hsl(165 75% 17%) 35%, hsl(195 70% 22%) 70%, hsl(250 45% 30%));
+      var(--sky);
     background-repeat: no-repeat;
     background-position: right center, center;
   }
-  @media (max-width: 899px) { .board-hero { background-image: linear-gradient(150deg, hsl(165 75% 17%) 40%, hsl(195 70% 22%), hsl(250 45% 30%)); } }
+  @media (max-width: 899px) { .board-hero { background-image: var(--sky); } }
 
   .sky-fade { animation: sky-fade-in 1.2s ease both; }
   @keyframes sky-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -165,4 +177,12 @@
   .glow-ring {
     box-shadow: 0 0 0 1px hsl(var(--primary) / 0.25), 0 0 40px -12px hsl(var(--primary) / 0.5);
   }
+}
+
+@layer utilities {
+  .board-hero.sky-default { --sky: linear-gradient(120deg, #5b21b6, #a21caf 45%, #c2410c); }
+  .board-hero.sky-sunny { --sky: linear-gradient(120deg, #c2410c, #be185d 55%, #6d28d9); }
+  .board-hero.sky-rainy { --sky: linear-gradient(160deg, #1e3a8a, #155e75 60%, #312e81); }
+  .board-hero.sky-cloudy { --sky: linear-gradient(130deg, #0f766e, #0369a1 55%, #4338ca); }
+  .board-hero.sky-night { --sky: linear-gradient(140deg, #0f0c3f, #3b0764 60%, #581c87); }
 }

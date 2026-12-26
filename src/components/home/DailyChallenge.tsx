@@ -12,7 +12,7 @@ const DailyChallenge = () => {
   const [picked, setPicked] = useState<number | null>(null);
 
   return (
-    <section aria-labelledby="daily" className="mx-auto mt-10 max-w-5xl rounded-2xl border border-t-4 border-t-rose-500 bg-rose-50 p-5 md:p-6">
+    <section aria-labelledby="daily" className="mx-auto mt-10 max-w-5xl rounded-2xl bg-gradient-to-br from-amber-200 via-pink-200 to-violet-200 p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="daily" className="text-xl font-bold">Today's spark question</h2>
         <p className="inline-flex items-center gap-1.5 font-semibold text-rose-800"><Flame className="h-5 w-5" aria-hidden="true" />{stats.streak} day streak</p>
