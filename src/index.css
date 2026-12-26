@@ -124,10 +124,10 @@
   /* A colour wash behind every page. */
   body {
     background-image:
-      radial-gradient(60rem 40rem at 0% 0%, hsl(190 95% 75% / 0.28), transparent 60%),
-      radial-gradient(55rem 40rem at 100% 15%, hsl(320 90% 80% / 0.28), transparent 60%),
-      radial-gradient(60rem 45rem at 10% 70%, hsl(45 100% 70% / 0.28), transparent 60%),
-      radial-gradient(60rem 45rem at 95% 95%, hsl(260 90% 80% / 0.28), transparent 60%);
+      radial-gradient(60rem 40rem at 0% 0%, hsl(190 95% 75% / 0.12), transparent 60%),
+      radial-gradient(55rem 40rem at 100% 15%, hsl(320 90% 80% / 0.12), transparent 60%),
+      radial-gradient(60rem 45rem at 10% 70%, hsl(45 100% 70% / 0.12), transparent 60%),
+      radial-gradient(60rem 45rem at 95% 95%, hsl(260 90% 80% / 0.12), transparent 60%);
     background-attachment: fixed;
   }
 
@@ -180,9 +180,9 @@
 }
 
 @layer utilities {
-  .board-hero.sky-default { --sky: linear-gradient(120deg, #312e81, #6b21a8 55%, #9a3412); }
-  .board-hero.sky-sunny { --sky: linear-gradient(120deg, #9a3412, #9d174d 55%, #4c1d95); }
-  .board-hero.sky-rainy { --sky: linear-gradient(160deg, #1e3a8a, #155e75 60%, #312e81); }
-  .board-hero.sky-cloudy { --sky: linear-gradient(130deg, #0f766e, #0369a1 55%, #4338ca); }
-  .board-hero.sky-night { --sky: linear-gradient(140deg, #0f0c3f, #3b0764 60%, #581c87); }
+  .board-hero.sky-default { --sky: linear-gradient(120deg, #1d4ed8, #2563eb 50%, #0f766e); }
+  .board-hero.sky-sunny { --sky: linear-gradient(120deg, #1d4ed8, #0369a1 55%, #0f766e); }
+  .board-hero.sky-rainy { --sky: linear-gradient(160deg, #1e40af, #0e7490); }
+  .board-hero.sky-cloudy { --sky: linear-gradient(130deg, #334e8f, #0369a1); }
+  .board-hero.sky-night { --sky: linear-gradient(140deg, #1e3a8a, #3730a3); }
 }

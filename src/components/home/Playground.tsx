@@ -6,10 +6,10 @@ import FaultFinder from "@/components/home/FaultFinder";
 import ResistorDecoder from "@/components/home/ResistorDecoder";
 
 const GAMES = [
-  { id: "weather", label: "Weather circuit", icon: CloudSun, tone: "data-[state=active]:bg-purple-700", view: WeatherStation },
-  { id: "led", label: "LED circuit", icon: Lightbulb, tone: "data-[state=active]:bg-slate-900", view: CircuitBench },
-  { id: "fault", label: "Fault diagnosis", icon: Search, tone: "data-[state=active]:bg-red-700", view: FaultFinder },
-  { id: "resistor", label: "Resistor code", icon: Palette, tone: "data-[state=active]:bg-teal-700", view: ResistorDecoder },
+  { id: "weather", label: "Weather circuit", icon: CloudSun, tone: "data-[state=active]:bg-blue-700", view: WeatherStation },
+  { id: "led", label: "LED circuit", icon: Lightbulb, tone: "data-[state=active]:bg-blue-700", view: CircuitBench },
+  { id: "fault", label: "Fault diagnosis", icon: Search, tone: "data-[state=active]:bg-blue-700", view: FaultFinder },
+  { id: "resistor", label: "Resistor code", icon: Palette, tone: "data-[state=active]:bg-blue-700", view: ResistorDecoder },
 ];
 
 /** One place for every hands-on activity, showing one at a time. */

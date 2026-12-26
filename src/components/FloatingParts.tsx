@@ -18,8 +18,8 @@ const FloatingParts = () => {
   const falling = /rain|drizzle|thunder|snow/.test(weatherData?.main ?? "");
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden motion-reduce:hidden">
-      {Array.from({ length: 9 }, (_, i) => (
-        <svg key={i} viewBox="0 0 40 40" className="absolute opacity-20"
+      {Array.from({ length: 6 }, (_, i) => (
+        <svg key={i} viewBox="0 0 40 40" className="absolute opacity-[0.12]"
           style={{
             left: `${(i * 37) % 97}%`, width: 30 + (i % 3) * 12, color: colours[i % colours.length],
             top: falling ? "-8%" : `${(i * 53) % 90}%`,

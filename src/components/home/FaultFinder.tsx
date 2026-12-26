@@ -24,7 +24,7 @@ const FaultFinder = () => {
   const restart = () => { setIndex(0); setPick(null); setScore(0); setDone(false); };
 
   return (
-    <section aria-labelledby="fault" className="rounded-2xl bg-gradient-to-br from-rose-700 via-red-700 to-orange-700 p-5 text-white md:p-8">
+    <section aria-labelledby="fault" className="rounded-2xl bg-gradient-to-br from-blue-800 to-sky-800 p-5 text-white md:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="fault" className="text-2xl font-bold">Fault diagnosis</h2>
         <p>{done ? "Finished" : `Circuit ${index + 1} of ${FAULTS.length}`} · {score} right first time</p>
