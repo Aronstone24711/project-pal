@@ -13,8 +13,8 @@ const ResistorDecoder = () => {
 
   return (
     <section aria-labelledby="resistor" className="rounded-2xl bg-gradient-to-br from-cyan-100 via-white to-amber-100 p-5 md:p-8">
-      <h2 id="resistor" className="text-2xl font-bold">Resistor colours</h2>
-      <p className="mt-1">Challenge: make <strong>{formatOhms(GOALS[goal])}</strong>.</p>
+      <h2 id="resistor" className="text-2xl font-bold">Resistor colour code</h2>
+      <p className="mt-1">Exercise: build a value of <strong>{formatOhms(GOALS[goal])}</strong>.</p>
       <svg viewBox="0 0 420 110" role="img" aria-label={`Resistor with bands ${bands.map((b) => BANDS[b].name).join(", ")}, gold: ${formatOhms(value)}`} className="mx-auto mt-3 w-full max-w-lg">
         <path d="M0 55h90M330 55h90" stroke="#94a3b8" strokeWidth="8" />
         <rect x="80" y="18" width="260" height="74" rx="30" fill="#e7c89d" />

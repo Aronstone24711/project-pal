@@ -14,14 +14,14 @@ const CircuitBench = () => {
   const glow = state === "burnt" || !closed ? 0 : Math.min(1, ma / 14);
   const solved = closed && ma >= 8 && ma <= 12;
   const message = !closed ? "Close the switch to power the circuit."
-    : state === "burnt" ? "Pop! With no resistor the LED takes far too much current and dies. Add one back."
+    : state === "burnt" ? "Without a resistor, excess current destroys the LED. Add a resistor."
     : state === "high" ? `${ma.toFixed(1)} mA is more than this LED or an Arduino pin should give. Use a bigger resistor.`
-    : solved ? `${ma.toFixed(1)} mA. Challenge solved: bright and safe.`
-    : `${ma.toFixed(1)} mA through the LED. Challenge: get it between 8 and 12 mA.`;
+    : solved ? `${ma.toFixed(1)} mA. Target met: bright and within safe limits.`
+    : `${ma.toFixed(1)} mA through the LED. Target: set it between 8 and 12 mA.`;
 
   return (
     <section aria-labelledby="bench" className="mx-auto mt-10 max-w-5xl rounded-2xl bg-slate-900 p-5 text-white md:p-8">
-      <h2 id="bench" className="text-2xl font-bold">Try it now: light an LED</h2>
+      <h2 id="bench" className="text-2xl font-bold">LED circuit practice</h2>
       <div className="mt-4 grid items-center gap-6 lg:grid-cols-[1.4fr_1fr]">
         <svg viewBox="0 0 420 230" role="img" aria-label={`LED circuit. ${message}`} className="w-full">
           <path d="M50 90V40H150M210 40H330V80M330 150V190H50V140" fill="none" stroke="#64748b" strokeWidth="5" />

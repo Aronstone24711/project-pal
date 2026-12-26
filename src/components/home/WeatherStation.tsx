@@ -35,7 +35,7 @@ const WeatherStation = () => {
 
   return (
     <section aria-labelledby="station" className="mx-auto mt-10 max-w-5xl rounded-2xl bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-800 p-5 text-white md:p-8">
-      <h2 id="station" className="text-2xl font-bold">Your weather runs this circuit</h2>
+      <h2 id="station" className="text-2xl font-bold">Live weather-controlled circuit</h2>
       <p className="mt-1 text-white/90">
         {changed ? "What-if mode." : weatherData ? `Live from ${weatherData.city}.` : "Sample weather. Enter your city in the banner to go live."} Move a control and watch the board react.
       </p>

@@ -94,7 +94,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
     },
     debug: {
       icon: Wrench,
-      title: "Fix my project",
+      title: "Troubleshoot a project",
       text: "Find out what is wrong with a project or its code.",
       cta: "Get help",
       onClick: onDebug,
@@ -150,7 +150,7 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
       <MakerPath openTab={openTab} />
       <section className="max-w-5xl mx-auto">
-        <h2 className="mt-10 text-2xl font-bold">What would you like to do?</h2>
+        <h2 className="mt-10 text-2xl font-bold">Choose an activity</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {actionOrder.map((id) => {
             const action = actions[id];

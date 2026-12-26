@@ -7,15 +7,15 @@ import ResistorDecoder from "@/components/home/ResistorDecoder";
 
 const GAMES = [
   { id: "weather", label: "Weather circuit", icon: CloudSun, tone: "data-[state=active]:bg-purple-700", view: WeatherStation },
-  { id: "led", label: "Light an LED", icon: Lightbulb, tone: "data-[state=active]:bg-slate-900", view: CircuitBench },
-  { id: "fault", label: "Find the fault", icon: Search, tone: "data-[state=active]:bg-red-700", view: FaultFinder },
-  { id: "resistor", label: "Resistor colours", icon: Palette, tone: "data-[state=active]:bg-teal-700", view: ResistorDecoder },
+  { id: "led", label: "LED circuit", icon: Lightbulb, tone: "data-[state=active]:bg-slate-900", view: CircuitBench },
+  { id: "fault", label: "Fault diagnosis", icon: Search, tone: "data-[state=active]:bg-red-700", view: FaultFinder },
+  { id: "resistor", label: "Resistor code", icon: Palette, tone: "data-[state=active]:bg-teal-700", view: ResistorDecoder },
 ];
 
 /** One place for every hands-on activity, showing one at a time. */
 const Playground = () => (
   <section aria-labelledby="playground" className="mx-auto mt-10 max-w-5xl">
-    <h2 id="playground" className="text-2xl font-bold">Electronics playground</h2>
+    <h2 id="playground" className="text-2xl font-bold">Practical lab</h2>
     <Tabs defaultValue="weather" className="mt-4">
       <TabsList aria-label="Activities" className="grid h-auto w-full grid-cols-2 gap-2 bg-transparent p-0 md:grid-cols-4">
         {GAMES.map(({ id, label, icon: Icon, tone }) => (

@@ -26,13 +26,13 @@ const FaultFinder = () => {
   return (
     <section aria-labelledby="fault" className="rounded-2xl bg-gradient-to-br from-rose-700 via-red-700 to-orange-700 p-5 text-white md:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="fault" className="text-2xl font-bold">Find the fault</h2>
+        <h2 id="fault" className="text-2xl font-bold">Fault diagnosis</h2>
         <p>{done ? "Finished" : `Circuit ${index + 1} of ${FAULTS.length}`} · {score} right first time</p>
       </div>
       {done ? (
         <div className="mt-6">
           <p className="text-xl font-semibold">You diagnosed {score} of {FAULTS.length} on the first try.</p>
-          <button type="button" onClick={restart} className="mt-4 min-h-12 rounded-md bg-white px-5 font-semibold text-slate-900">Play again</button>
+          <button type="button" onClick={restart} className="mt-4 min-h-12 rounded-md bg-white px-5 font-semibold text-slate-900">Start again</button>
         </div>
       ) : (
         <div className="mt-4 grid items-center gap-6 lg:grid-cols-[1.2fr_1fr]">

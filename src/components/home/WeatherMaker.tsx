@@ -52,7 +52,7 @@ const WeatherMaker = () => {
   return (
     <div className={box} aria-live="polite">
       <p className="text-sm text-white/80">{Math.round(weatherData.temp)}°C, {weatherData.description} in {weatherData.city}</p>
-      <p className="mt-1 text-xl font-semibold">Today's build: {idea.title}</p>
+      <p className="mt-1 text-xl font-semibold">Suggested project for today: {idea.title}</p>
       <p className="mt-1 text-sm text-white/85">{idea.tip}</p>
       <Link to={`/pcb-lab?idea=${encodeURIComponent(idea.idea)}`} className="mt-3 inline-flex min-h-11 items-center rounded-md bg-amber-300 px-4 font-semibold text-slate-900">
         Design it in PCB Lab

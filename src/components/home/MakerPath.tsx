@@ -26,7 +26,7 @@ const MakerPath = ({ openTab }: { openTab: (tab: "learn" | "build" | "ideas") =>
   return (
     <section aria-labelledby="path" className="mx-auto mt-8 max-w-5xl rounded-2xl bg-gradient-to-r from-sky-100 via-amber-100 to-pink-100 p-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="path" className="text-2xl font-bold">Your maker path</h2>
+        <h2 id="path" className="text-2xl font-bold">Your learning path</h2>
         <p className="text-muted-foreground"><strong className="text-foreground">{level}</strong>, {xp} XP{next ? `. ${next[0] - xp} XP to ${next[1]}` : ""}</p>
       </div>
       <ol className="relative mt-4 grid gap-3 md:grid-cols-5">

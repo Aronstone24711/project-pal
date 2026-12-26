@@ -49,7 +49,7 @@ const screenTitles: Record<string, string> = {
   components: "Your parts",
   projects: "Project ideas",
   instructions: "Project instructions",
-  debug: "Fix my project",
+  debug: "Troubleshoot a project",
 };
 
 type AppState = "welcome" | "location" | "language" | "age" | "englishLevel" | "scan" | "components" | "projects" | "instructions" | "debug";

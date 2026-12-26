@@ -14,7 +14,7 @@ const DailyChallenge = () => {
   return (
     <section aria-labelledby="daily" className="mx-auto mt-10 max-w-5xl rounded-2xl bg-gradient-to-br from-amber-200 via-pink-200 to-violet-200 p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="daily" className="text-xl font-bold">Today's spark question</h2>
+        <h2 id="daily" className="text-xl font-bold">Question of the day</h2>
         <p className="inline-flex items-center gap-1.5 font-semibold text-rose-800"><Flame className="h-5 w-5" aria-hidden="true" />{stats.streak} day streak</p>
       </div>
       <p className="mt-2 text-lg">{item.q}</p>
