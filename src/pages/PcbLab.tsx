@@ -4,6 +4,7 @@ import { labAI } from "@/features/pcb-lab/api";
 import { mountLab } from "@/features/pcb-lab/lab";
 import { LAB_MARKUP } from "@/features/pcb-lab/markup";
 import "@/features/pcb-lab/lab.css";
+import AssistantChat from "@/components/AssistantChat";
 
 const PcbLab = () => {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,7 +25,12 @@ const PcbLab = () => {
     return cleanup;
   }, []);
 
-  return <div ref={ref} className="pcb-lab" />;
+  return (
+    <>
+      <div ref={ref} className="pcb-lab" />
+      <AssistantChat language="en" englishLevel="easy" context="The user is in PCB Lab: analyzing board photos or designing a circuit and draft PCB." />
+    </>
+  );
 };
 
 export default PcbLab;

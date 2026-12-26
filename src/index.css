@@ -117,6 +117,8 @@
   @keyframes part-float { from { transform: translate3d(0, 0, 0) rotate(-12deg); } to { transform: translate3d(18px, -34px, 0) rotate(20deg); } }
   @keyframes part-fall { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(0, 118vh, 0) rotate(200deg); } }
 
+  @keyframes current { to { stroke-dashoffset: -40; } }
+
   /* Home hero: a piece of circuit board with copper traces and via holes. */
   .board-hero {
     background-color: hsl(165 75% 17%);

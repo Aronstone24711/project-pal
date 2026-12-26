@@ -6,6 +6,8 @@ import { Bot, Send, X, Loader2, MessageSquare, WifiOff } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { cn } from "@/lib/utils";
 import SafetyNotice from "@/components/SafetyNotice";
+import { useNavigate } from "react-router-dom";
+import { guideTopics, type GuideTarget } from "@/lib/appGuide";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -36,6 +38,15 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
   const [launchContext, setLaunchContext] = useState<string | undefined>();
   const online = useOnlineStatus();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  const go = (target: GuideTarget) => {
+    setOpen(false);
+    if (target === "pcb") navigate("/pcb-lab");
+    else if (target === "community") navigate("/community");
+    else if (window.location.pathname === "/") window.dispatchEvent(new CustomEvent("searchall:go", { detail: target }));
+    else navigate("/", { state: { go: target } });
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -137,7 +148,7 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
   return (
     <aside
       className="fixed bottom-0 right-0 z-50 flex h-[85vh] w-full max-w-md flex-col glass-strong rounded-t-xl sm:bottom-4 sm:right-4 sm:h-[640px] sm:rounded-xl"
-      aria-label="Build assistant"
+      aria-label="Build assistant and app guide"
     >
       <header className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
         <div className="flex items-center gap-2">
@@ -162,6 +173,14 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
               Ask for a circuit and I will give you the wiring table, a text diagram, a picture
               description and working code.
             </p>
+            <div className="flex flex-wrap gap-2">
+              {guideTopics.map((t) => (
+                <button key={t.ask} type="button" onClick={() => setMessages([{ role: "user", content: t.ask }, { role: "assistant", content: t.answer }])}
+                  className="min-h-11 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground">
+                  {t.ask}
+                </button>
+              ))}
+            </div>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <button
@@ -191,8 +210,10 @@ const AssistantChat = ({ language, englishLevel, context, launchRequest }: Assis
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> thinking…
               </span>
             ) : (
-              <div className="prose prose-sm prose-invert max-w-none prose-pre:bg-background/80 prose-pre:border prose-pre:border-border prose-pre:text-xs prose-table:text-xs">
-                <ReactMarkdown>{message.content}</ReactMarkdown>
+              <div className="prose prose-sm max-w-none prose-pre:bg-background/80 prose-pre:border prose-pre:border-border prose-pre:text-xs prose-table:text-xs">
+                <ReactMarkdown components={{ a: ({ href, children }) => href?.startsWith("#go:")
+                  ? <button type="button" onClick={() => go(href.slice(4) as GuideTarget)} className="mr-2 mt-1 inline-flex min-h-11 items-center rounded-md bg-primary px-3 font-medium text-primary-foreground">{children}</button>
+                  : <a href={href} target="_blank" rel="noopener noreferrer" className="underline">{children}</a> }}>{message.content}</ReactMarkdown>
               </div>
             )}
           </div>

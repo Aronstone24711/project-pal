@@ -1,6 +1,6 @@
 import FloatingParts from "@/components/FloatingParts";
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import OnlineNow from "@/components/OnlineNow";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import WelcomePage from "@/components/WelcomePage";
@@ -91,6 +91,26 @@ const Index = () => {
   const handleDebugClick = () => {
     setState("debug");
   };
+
+  // Pal, the assistant, can take people to any part of the app.
+  const location = useLocation();
+  useEffect(() => {
+    const go = (target: string) => {
+      if (target === "scan") handleWelcomeContinue();
+      else if (target === "debug") handleDebugClick();
+      else {
+        setState("welcome");
+        setTimeout(() => window.dispatchEvent(new CustomEvent("searchall:goto", { detail: target })), 50);
+      }
+    };
+    const onGo = (e: Event) => go((e as CustomEvent<string>).detail);
+    window.addEventListener("searchall:go", onGo);
+    const arriving = (location.state as { go?: string } | null)?.go;
+    if (arriving) { go(arriving); window.history.replaceState({}, ""); }
+    return () => window.removeEventListener("searchall:go", onGo);
+    // Handlers only read the current profile, so re-subscribing with it is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
 
   const handleAskPal = (prompt: string, context: string) => {
     setAssistantLaunchRequest({ id: Date.now(), prompt, context });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap, Users } from "lucide-react";
+import { House, Hammer, Lightbulb, Info, Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyWorkspace from "@/components/MyWorkspace";
 import AddBoardDialog from "@/components/AddBoardDialog";
@@ -15,6 +15,9 @@ import BoardKnowledge from "@/components/BoardKnowledge";
 import { useCustomBoards } from "@/hooks/useCustomBoards";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import type { StarterProject } from "@/data/starterProjects";
+import MakerPath from "@/components/home/MakerPath";
+import CircuitBench from "@/components/home/CircuitBench";
+import DailyChallenge from "@/components/home/DailyChallenge";
 import WeatherMaker from "@/components/home/WeatherMaker";
 import SkillLevelPicker from "@/components/SkillLevelPicker";
 import { useSkillLevel } from "@/hooks/useSkillLevel";
@@ -32,11 +35,11 @@ interface WelcomePageProps {
 const boards = ["Arduino", "ESP32", "Raspberry Pi", "STM32"];
 
 const TABS = [
-  { id: "start", label: "Start" },
-  { id: "learn", label: "Learn" },
-  { id: "build", label: "Build" },
-  { id: "ideas", label: "My ideas" },
-  { id: "about", label: "About" },
+  { id: "start", label: "Start", icon: House },
+  { id: "learn", label: "Learn", icon: GraduationCap },
+  { id: "build", label: "Build", icon: Hammer },
+  { id: "ideas", label: "My ideas", icon: Lightbulb },
+  { id: "about", label: "About", icon: Info },
 ] as const;
 type HomeTab = (typeof TABS)[number]["id"];
 const isHomeTab = (v: unknown): v is HomeTab => TABS.some((t) => t.id === v);
@@ -127,25 +130,19 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
       </section>
 
       <Tabs value={tab} onValueChange={(v) => isHomeTab(v) && openTab(v)} className="mt-10">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3">
-          <TabsList aria-label="Sections" className="h-auto flex-wrap justify-start gap-1 glass p-1.5">
-            {TABS.map((t) => (
-              <TabsTrigger key={t.id} value={t.id} className="min-h-11 px-4 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                {t.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <Link
-            to="/community"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primary/50 px-4 text-base font-medium text-primary hover:bg-primary/10 transition-colors"
-          >
-            <Users className="h-4 w-4" aria-hidden="true" /> Community blog
-          </Link>
-        </div>
+        <TabsList aria-label="Sections" className="mx-auto grid h-auto w-full max-w-5xl grid-cols-5 gap-1 glass p-1.5">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <TabsTrigger key={id} value={id} className="min-h-16 flex-col gap-1 px-1 text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Icon className="h-5 w-5" aria-hidden="true" />{label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
       <TabsContent value="start" forceMount className="data-[state=inactive]:hidden">
+      <MakerPath openTab={openTab} />
+      <CircuitBench />
       <section className="max-w-5xl mx-auto">
-        <h2 className="mt-8 text-xl font-semibold">What would you like to do?</h2>
+        <h2 className="mt-10 text-2xl font-bold">What would you like to do?</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {actionOrder.map((id) => {
             const action = actions[id];
@@ -182,6 +179,8 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <SkillLevelPicker className="mt-8" />
 
       </section>
+      <DailyChallenge />
+      <FeaturedProjects onStartProject={onStartProject} />
       </TabsContent>
 
       <TabsContent value="learn" forceMount className="data-[state=inactive]:hidden">

@@ -141,7 +141,7 @@ async function build(change){
     const d=await ai.design({idea,board:$('mcu').value,power:$('power').selectedOptions[0].text,variant:$('variant').value,language:$('lang').value,answers,change,previous:change?design:undefined},images,ctl.signal);
     if(d.refused){$('statG').textContent=d.refused;}
     else if(d.questions){const qs=arr(d.questions).slice(0,3);$('asks').innerHTML='<div class="box">'+qs.map((q,i)=>`<p data-step="${i}"${i?' hidden':''}><label>Question ${i+1} of ${qs.length}: ${esc(q)}<br><input style="width:100%" data-q="${esc(q)}"></label></p>`).join('')+(qs.length>1?'<button data-act="nextq">Next question</button>':'')+'</div>';$('statG').textContent='Answer, then press Generate circuit.';}
-    else{if(change)history.push(design);else history=[];pending=!!change;design=d;$('asks').innerHTML='';$('statG').textContent='';drawDesign();}
+    else{if(change)history.push(design);else history=[];pending=!!change;design=d;try{const s=JSON.parse(localStorage.getItem('searchall.maker')||'{}');localStorage.setItem('searchall.maker',JSON.stringify({...s,designed:true}));}catch{/* private browsing */}$('asks').innerHTML='';$('statG').textContent='';drawDesign();}
   }catch(e){$('statG').textContent=why(e);}
   $('gen').disabled=false;$('stopG').hidden=true;
 }

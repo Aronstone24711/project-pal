@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowLeft, Lock, PenLine, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AssistantChat from "@/components/AssistantChat";
 import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ const BlogShell = ({ title, description, children }: Props) => {
         </div>
       </header>
       <main id="blog-main" className="mx-auto max-w-5xl px-4 pb-24 pt-10">{children}</main>
+      <AssistantChat language="en" englishLevel="easy" context="The user is reading or writing community posts." />
     </div>
   );
 };
