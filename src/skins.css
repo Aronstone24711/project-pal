@@ -1,0 +1,77 @@
+/* One app, several interfaces: each section has its own look by overriding the colour tokens. */
+.skin {
+  max-width: 68rem; margin: 1.5rem auto 0; padding: 0.5rem 1.25rem 2.5rem;
+  border: 1px solid hsl(var(--border)); border-radius: var(--radius);
+  background-color: hsl(var(--background)); color: hsl(var(--foreground));
+}
+@media (max-width: 640px) { .skin { padding: 0.25rem 0.75rem 1.5rem; } }
+
+/* Learn: a ruled notebook */
+.skin-learn {
+  --background: 0 0% 100%; --foreground: 225 55% 16%; --card: 0 0% 100%; --card-foreground: 225 55% 16%;
+  --primary: 224 76% 42%; --ring: 224 76% 42%; --secondary: 220 60% 94%; --secondary-foreground: 225 55% 16%;
+  --muted: 220 50% 95%; --muted-foreground: 225 18% 36%; --border: 215 60% 82%; --radius: 1rem;
+  padding-left: 3rem;
+  background-image:
+    linear-gradient(90deg, transparent 1.9rem, #f87171 1.9rem, #f87171 calc(1.9rem + 2px), transparent calc(1.9rem + 2px)),
+    repeating-linear-gradient(transparent 0 31px, #dbeafe 31px 32px);
+}
+@media (max-width: 640px) { .skin-learn { padding-left: 1.5rem; background-image: repeating-linear-gradient(transparent 0 31px, #dbeafe 31px 32px); padding-left: 0.75rem; } }
+
+/* Build: an engineering blueprint */
+.skin-build {
+  color-scheme: dark;
+  --background: 214 68% 18%; --foreground: 200 60% 96%; --card: 214 62% 23%; --card-foreground: 200 60% 96%;
+  --primary: 188 90% 62%; --primary-foreground: 214 70% 10%; --secondary: 214 50% 30%; --secondary-foreground: 200 60% 96%;
+  --muted: 214 45% 28%; --muted-foreground: 203 45% 80%; --accent: 42 95% 62%; --accent-foreground: 214 70% 10%;
+  --border: 200 60% 46%; --input: 200 55% 58%; --ring: 188 90% 62%; --radius: 0.125rem;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.skin-build :is(h1, h2, h3) { font-family: "JetBrains Mono", monospace; letter-spacing: -0.02em; }
+.skin-build .glass { border-style: dashed; box-shadow: none; }
+.skin-build [class*="rounded"] { border-radius: 2px; }
+.skin-build .text-destructive { color: #fca5a5; }
+
+/* My ideas: a cork pinboard with sticky notes */
+.skin-ideas {
+  --background: 30 45% 62%; --foreground: 25 50% 10%; --card: 50 100% 88%; --card-foreground: 25 50% 10%;
+  --primary: 25 70% 24%; --ring: 25 70% 24%; --secondary: 40 70% 92%; --secondary-foreground: 25 50% 10%;
+  --muted: 40 60% 90%; --muted-foreground: 25 40% 17%; --border: 32 45% 42%; --radius: 0.25rem;
+  background-image: radial-gradient(rgb(90 50 20 / 0.25) 1.5px, transparent 1.6px); background-size: 14px 14px;
+}
+.skin-ideas .glass { box-shadow: 0 8px 14px rgb(60 30 10 / 0.3); border-color: transparent; }
+.skin-ideas li.glass:nth-child(3n + 1) { background-color: #fef08a; transform: rotate(-0.8deg); }
+.skin-ideas li.glass:nth-child(3n + 2) { background-color: #fbcfe8; transform: rotate(0.9deg); }
+.skin-ideas li.glass:nth-child(3n) { background-color: #bae6fd; transform: rotate(-0.4deg); }
+.skin-ideas input, .skin-ideas textarea { background-color: #fffdf5; }
+
+/* About: a printed document */
+.skin-about {
+  --background: 0 0% 100%; --foreground: 0 0% 9%; --card: 0 0% 100%; --card-foreground: 0 0% 9%;
+  --primary: 0 0% 10%; --ring: 0 0% 10%; --muted: 0 0% 95%; --muted-foreground: 0 0% 32%;
+  --border: 0 0% 78%; --radius: 0rem;
+  font-family: "Source Serif 4", Georgia, serif; border-width: 6px 0 1px; border-top-color: #171717;
+}
+.skin-about :is(h1, h2, h3) { font-family: "Source Serif 4", Georgia, serif; }
+.skin-about .glass { border-width: 1px 0 0; box-shadow: none; }
+.skin-about [class*="rounded"] { border-radius: 0; }
+
+/* Community: a social feed */
+.skin-social {
+  --primary: 262 75% 50%; --ring: 262 75% 50%; --secondary: 265 70% 94%; --muted: 260 40% 95%;
+  --border: 260 40% 86%; --radius: 1.25rem;
+  background: linear-gradient(180deg, #ede9fe, #fdf2f8 45%, #ffffff);
+}
+.skin-social button, .skin-social a[class*="rounded"], .skin-social input { border-radius: 999px; }
+.skin-social .glass, .skin-social article { border-radius: 1.25rem; box-shadow: 0 6px 20px rgb(109 40 217 / 0.12); }
+
+/* Sign in: a lit card on a night circuit */
+.skin-auth {
+  background-color: #15123a;
+  background-image:
+    radial-gradient(35rem 25rem at 15% 20%, rgb(124 58 237 / 0.6), transparent 70%),
+    radial-gradient(35rem 25rem at 85% 80%, rgb(8 145 178 / 0.55), transparent 70%);
+}

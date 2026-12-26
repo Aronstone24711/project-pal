@@ -192,11 +192,11 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
       <FeaturedProjects onStartProject={onStartProject} />
       </TabsContent>
 
-      <TabsContent value="learn" forceMount className="data-[state=inactive]:hidden">
+      <TabsContent value="learn" forceMount className="skin skin-learn data-[state=inactive]:hidden">
         <LearningTracks englishLevel={englishLevel} onStartProject={onStartProject} onAskPal={onAskPal} />
       </TabsContent>
 
-      <TabsContent value="build" forceMount className="data-[state=inactive]:hidden">
+      <TabsContent value="build" forceMount className="skin skin-build data-[state=inactive]:hidden">
         <section className="max-w-5xl mx-auto">
         <h2 className="mt-8 text-xl font-semibold">Pick your board</h2>
         <p className="mt-1 text-base text-muted-foreground">A board is the small computer your project runs on. Not sure? Choose Arduino.</p>
@@ -257,12 +257,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <BoardKnowledge englishLevel={englishLevel} customBoards={customBoards} onAskPal={onAskPal} />
       </TabsContent>
 
-      <TabsContent value="ideas" forceMount className="data-[state=inactive]:hidden">
+      <TabsContent value="ideas" forceMount className="skin skin-ideas data-[state=inactive]:hidden">
         <MyWorkspace language={language} englishLevel={englishLevel} />
         <BuildJournal />
       </TabsContent>
 
-      <TabsContent value="about" forceMount className="data-[state=inactive]:hidden">
+      <TabsContent value="about" forceMount className="skin skin-about data-[state=inactive]:hidden">
         <HowItWorks />
         <FeatureGrid />
         <HomeFaq />

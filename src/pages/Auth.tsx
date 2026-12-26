@@ -150,7 +150,7 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
   // Phone sign-in: a code is texted to the number. It replaces the email form until the person goes back.
   if (phoneMode) {
     return (
-      <div className="min-h-screen bg-background starry-bg flex items-center justify-center px-4">
+      <div className="min-h-screen skin-auth flex items-center justify-center px-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <PhoneAuthForm onSuccess={() => navigate(next)} onBack={() => setPhoneMode(false)} />
@@ -162,7 +162,7 @@ const Auth = ({ mode: initialMode }: AuthPageProps) => {
 
   return (
     <>
-      <div className="min-h-screen bg-background starry-bg flex items-center justify-center px-4">
+      <div className="min-h-screen skin-auth flex items-center justify-center px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
             <div className="flex items-center gap-2 mb-4">

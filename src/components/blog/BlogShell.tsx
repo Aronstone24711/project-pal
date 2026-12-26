@@ -23,7 +23,7 @@ const BlogShell = ({ title, description, children }: Props) => {
   useDocumentHead(`${title} | Search All`, description);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen skin-social">
       <a href="#blog-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
       <header className="border-b border-border/60 bg-background/70 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
