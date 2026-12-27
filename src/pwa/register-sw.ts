@@ -42,8 +42,27 @@ export const registerServiceWorker = () => {
   }
 
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register(SW_URL, { scope: "/" }).catch(() => {
-      /* offline support is best-effort */
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
     });
+
+    void navigator.serviceWorker
+      .register(SW_URL, { scope: "/" })
+      .then((registration) => {
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState !== "visible") return;
+          void registration.update().catch(() => {
+            /* update checks are best-effort */
+          });
+        });
+      })
+      .catch(() => {
+        /* offline support is best-effort */
+      });
   });
 };
