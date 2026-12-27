@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { House, Hammer, Lightbulb, Info, Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap } from "lucide-react";
+import { House, Hammer, Lightbulb, Info, Wrench, ScanLine, ArrowRight, Cpu, Plus, Trash2, Wifi, WifiOff, GraduationCap, MessageSquareText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MyWorkspace from "@/components/MyWorkspace";
 import AddBoardDialog from "@/components/AddBoardDialog";
@@ -266,6 +266,12 @@ const WelcomePage = ({ onContinue, onDebug, language = "en", englishLevel = "eas
         <HowItWorks />
         <FeatureGrid />
         <HomeFaq />
+        <section className="mx-auto mt-10 max-w-3xl rounded-lg glass p-6 text-center" aria-labelledby="feedback-heading">
+          <MessageSquareText className="mx-auto h-7 w-7 text-primary" aria-hidden="true" />
+          <h2 id="feedback-heading" className="mt-3 text-xl font-semibold">Suggestions &amp; Complaints</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Send a private suggestion or complaint to the site owner. Submissions are never shown publicly.</p>
+          <Button asChild variant="outline" className="mt-4"><Link to="/feedback">Send private feedback</Link></Button>
+        </section>
         <p className="mt-10 max-w-2xl mx-auto text-center text-base text-muted-foreground">
           Lessons, board notes, saved plans, your own ideas and Build Journal entries remain available offline. AI scans and new plans, live weather, and community features need internet.
         </p>

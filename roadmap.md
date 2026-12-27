@@ -9,3 +9,5 @@
 - [x] Add and verify focused PCB Analyzer UI, image preparation, CSV, and project handoff
 - [x] Deploy and verify PCB endpoint validation and model-pending response
 - [ ] Activate and test real PCB inference after replacement model approval and available credits
+
+- [ ] Add and verify private Suggestions & Complaints form and owner inbox

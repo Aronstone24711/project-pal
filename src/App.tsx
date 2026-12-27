@@ -16,6 +16,8 @@ const Community = lazy(() => import("./pages/Community"));
 const CommunityPost = lazy(() => import("./pages/CommunityPost"));
 const WritePost = lazy(() => import("./pages/WritePost"));
 const MyProfile = lazy(() => import("./pages/MyProfile"));
+const Feedback = lazy(() => import("./pages/Feedback"));
+const FeedbackInbox = lazy(() => import("./pages/FeedbackInbox"));
 import { useContentProtection } from "@/hooks/useContentProtection";
 
 const queryClient = new QueryClient();
@@ -41,6 +43,8 @@ const App = () => {
               <Route path="/write" element={<WritePost />} />
               <Route path="/write/:id" element={<WritePost />} />
               <Route path="/me" element={<MyProfile />} />
+              <Route path="/feedback" element={<Feedback />} />
+              <Route path="/feedback/inbox" element={<FeedbackInbox />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

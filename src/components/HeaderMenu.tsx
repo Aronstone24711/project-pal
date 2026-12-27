@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Settings, LogIn, LogOut, UserPlus, ChevronDown, GraduationCap, Users, PenLine, Lock } from "lucide-react";
+import { User, Settings, LogIn, LogOut, UserPlus, ChevronDown, GraduationCap, Users, PenLine, Lock, MessageSquareText, Inbox } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { User as SupabaseUser } from "@supabase/supabase-js";
+import { FEEDBACK_OWNER_ID } from "@/lib/feedback";
 
 interface HeaderMenuProps {
   onLoginClick: () => void;
@@ -64,6 +65,16 @@ const HeaderMenu = ({ onLoginClick, onSignupClick, onSettingsClick, onLearnClick
           <Users className="w-4 h-4 mr-2" />
           Community blog
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate("/feedback")} className="cursor-pointer">
+          <MessageSquareText className="w-4 h-4 mr-2" />
+          Suggestions & Complaints
+        </DropdownMenuItem>
+        {user?.id === FEEDBACK_OWNER_ID && (
+          <DropdownMenuItem onClick={() => navigate("/feedback/inbox")} className="cursor-pointer">
+            <Inbox className="w-4 h-4 mr-2" />
+            Feedback inbox
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         {user ? (
           <>
